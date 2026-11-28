@@ -1,13 +1,14 @@
 {
-  "currentVersion": "2026-11-28.1",
+  "currentVersion": "2026-11-28.2",
   "availableVersions": [
     "2026-09-08.1",
     "2026-09-14.1",
     "2026-09-18.1",
     "2026-10-24.1",
     "2026-10-30.1",
-    "2026-11-28.1"
+    "2026-11-28.1",
+    "2026-11-28.2"
   ],
   "releasedAt": "2026-11-28",
-  "description": "Adds the original B2 First Reading and Use of English and Listening paper keys."
+  "description": "Registers the book-based B2 First Listening (Test 6) under a separate assessment ID."
 }
