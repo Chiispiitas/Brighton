@@ -109,3 +109,23 @@ input:checked + span { background: #dcebcf; }
 
 .operations input:focus-visible + span, .counts input:focus-visible + span, .screen button:focus-visible, .range input:focus-visible { background-color: #cee7bb; }
 .quiet:focus-visible { background-color: #cee7bb; }
+.mode-menu { display: grid; gap: 9px; }
+.join-room, .profile { display: flex; align-items: end; gap: 8px; margin: 14px 0; }
+.join-room label, .profile label { flex: 1; min-width: 0; font-size: .85rem; }
+.join-room input, .profile input, .profile select { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 6px 8px; border: 0; border-radius: 8px; background: #eeefe5; font: inherit; }
+.join-room input { text-transform: uppercase; }
+.join-room button, .profile button { width: auto; min-height: 44px; }
+.profile label:nth-child(2) { flex: 0 0 59px; }
+#lobby-code { margin: 0 0 10px; font: 700 2rem ui-monospace, monospace; letter-spacing: .12em; }
+#start-race:disabled { opacity: .5; }
+.race-list { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 6px; }
+.race-list li { padding: 7px 9px; background: #e7efdb; border-radius: 8px; overflow-wrap: anywhere; }
+.game { position: relative; }
+.race-board { font: 650 .82rem system-ui,sans-serif; }
+@media(min-width:730px) {
+  .race-board { position: absolute; right: calc(100% + 12px); top: 1px; width: 124px; }
+}
+@media(max-width:729px) {
+  .race-board { grid-template-columns: 1fr 1fr; }
+}
+#emoji-sweep { position: fixed; z-index: 5; opacity: 0; pointer-events: none; left: calc(50% - 1em); top: 35%; font-size: clamp(3rem,16vw,7rem); }

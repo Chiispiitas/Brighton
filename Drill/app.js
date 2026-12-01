@@ -21,7 +21,12 @@
     catch { /* Practice remains available in private or restricted browsers. */ }
   }
 
-  let round = null, frame = 0, effect;
+  let round = null, frame = 0, effect, hosting = false, room = null;
+  const menu = $('menu'), online = $('online'), lobby = $('lobby');
+  const race = createDrillRace({ update: receiveRace, error: message => {
+    $('race-error').textContent = message;
+    $('race-error').hidden = !message;
+  }});
 
   function sound(name) {
     const cue = sounds[name];
@@ -35,8 +40,9 @@
   }
 
   function show(screen) {
-    for (const section of [setup, game, results]) section.hidden = section !== screen;
-    $('exit').hidden = screen === setup;
+    for (const section of [menu, online, lobby, setup, game, results]) section.hidden = section !== screen;
+    $('race-error').hidden = true;
+    $('exit').hidden = screen === menu;
   }
 
   function paintTimer() {
@@ -48,8 +54,8 @@
   function paintQuestion(animate) {
     const question = round.questions[round.index];
     $('expression').textContent = question.left + ' ' + question.symbol + ' ' + question.right;
-    $('progress').textContent = (round.index + 1) + ' / ' + round.questions.length;
-    $('track').style.setProperty('--progress', round.index / round.questions.length);
+    $('progress').textContent = (round.index + 1) + ' / ' + (room ? room.total : round.questions.length);
+    $('track').style.setProperty('--progress', round.index / (room ? room.total : round.questions.length));
     $('feedback').textContent = '';
     answer.value = '';
     answer.removeAttribute('aria-invalid');
@@ -81,6 +87,20 @@
     $('solved').textContent = index + '/' + settings.count;
     $('misses').textContent = misses;
     $('pace').textContent = (duration / index / 1000).toFixed(1) + ' s';
+    if (room) {
+      const rival = room.players.find(player => player.id !== room.me);
+      const me = room.players.find(player => player.id === room.me);
+      $('result-heading').textContent = me.score === rival.score ? 'Tie' : me.score > rival.score ? 'You win' : rival.name + ' wins';
+      $('solved').textContent = me.score + '/' + room.total;
+      $('best').hidden = true;
+      $('again').hidden = true;
+      show(results);
+      $('result-heading').focus();
+      sound('finish');
+      return;
+    }
+    $('result-heading').textContent = 'Finished';
+    $('again').hidden = false;
     const mode = settings.operations.length === 3 ? 'all' : settings.operations.join('+');
     const key = 'best.' + [mode, settings.from, settings.to, settings.count].join('.');
     let best = read(key);
@@ -98,8 +118,9 @@
   function attempt(committed) {
     if (!round || game.hidden) return;
     if (answer.value && Number(answer.value) === round.questions[round.index].answer) {
+      if (room) { race.solve(round.index, Number(answer.value)); return; }
       round.index++;
-      if (round.index === round.questions.length) {
+      if (round.index === (room ? room.total : round.questions.length)) {
         finish();
       } else {
         paintQuestion(true);
@@ -146,7 +167,8 @@
     $('setup-error').hidden = !error;
     if (error) return;
     save('settings.v3', settings);
-    begin(settings);
+    if (hosting) race.open(settings);
+    else begin(settings);
   });
   answer.addEventListener('input', () => {
     answer.value = answer.value.replace(/[^0-9]/g, '').slice(0, 4);
@@ -176,11 +198,87 @@
       attempt(false);
     }
   });
-  $('again').addEventListener('click', () => begin(round.settings));
-  $('exit').addEventListener('click', () => {
+  function playerList(target, state) {
+    target.replaceChildren(...[...state.players].sort((a,b) => b.score - a.score || a.id-b.id).map(player => {
+      const row = document.createElement('li');
+      row.textContent = player.emoji + ' ' + player.name + (state.phase === 'lobby' ? '' : ' · ' + player.score);
+      return row;
+    }));
+  }
+
+  function receiveRace(state) {
+    const previous = room;
+    room = state;
+    if (state.phase === 'closed') {
+      reset();
+      $('race-error').textContent = 'The other player left.';
+      $('race-error').hidden = false;
+      return;
+    }
+    if (state.phase === 'lobby') {
+      if (lobby.hidden) {
+        show(lobby);
+        const me = state.players.find(player => player.id === state.me);
+        $('player-name').value = me.name;
+        $('player-emoji').value = me.emoji;
+      }
+      $('lobby-code').textContent = state.code;
+      playerList($('lobby-players'), state);
+      $('start-race').hidden = !state.host;
+      $('start-race').disabled = state.players.length !== 2;
+      return;
+    }
+    const initial = !previous || previous.phase === 'lobby';
+    if (initial) {
+      round = {started: performance.now() - state.elapsed, questions: [], index: 0, misses: 0, settings: {count: state.total}};
+      show(game);
+      $('race-board').hidden = false;
+      paintTimer();
+      answer.focus({preventScroll:true});
+      sound('start');
+    }
+    playerList($('race-board'), state);
+    if (!initial && state.index > previous.index) {
+      const winner = state.wins[state.index-1];
+      if (winner !== state.me) {
+        const sweep = $('emoji-sweep');
+        sweep.textContent = state.players.find(player => player.id === winner).emoji;
+        if (sweep.getAnimations) sweep.getAnimations().forEach(animation => animation.cancel());
+        sweep.animate(motion.matches ? [{opacity:1},{opacity:0}] : [
+          {opacity:0,transform:'translateX(-70vw)'},{opacity:1,offset:.29},{opacity:1,offset:.65},{opacity:0,transform:'translateX(70vw)'}
+        ], 510);
+        sound('wrong');
+      } else sound('correct');
+    }
+    if (state.phase === 'finished') {
+      round.index = state.index;
+      if (!game.hidden) finish();
+    } else if (initial || state.index !== previous.index) {
+      const q = state.question;
+      round.index = state.index;
+      round.questions[state.index] = {...q, answer: q.symbol === '+' ? q.left+q.right : q.symbol === '−' ? q.left-q.right : q.left*q.right};
+      paintQuestion(!initial);
+    }
+  }
+
+  function reset() {
+    race.leave();
     cancelAnimationFrame(frame);
-    round = null;
-    show(setup);
-    setup.querySelector('input:checked').focus({ preventScroll: true });
-  });
+    round = room = null;
+    $('race-board').hidden = true;
+    show(menu);
+  }
+
+  $('solo').onclick = () => { hosting = false; setup.querySelector('.start').firstChild.textContent = 'Start '; show(setup); };
+  $('multi').onclick = () => show(online);
+  $('host-room').onclick = () => { hosting = true; setup.querySelector('.start').firstChild.textContent = 'Create room '; show(setup); };
+  $('join-room').onsubmit = event => { event.preventDefault(); race.join($('room-code').value); };
+  for (const emoji of createDrillRace.emoji) $('player-emoji').add(new Option(emoji, emoji));
+  $('profile').onsubmit = event => {
+    event.preventDefault();
+    race.profile($('player-name').value, $('player-emoji').value);
+  };
+  $('start-race').onclick = () => race.start();
+  $('again').addEventListener('click', () => begin(round.settings));
+  $('exit').addEventListener('click', reset);
 })();
