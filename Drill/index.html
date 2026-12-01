@@ -7,16 +7,39 @@
   <meta name="description" content="A timed arithmetic practice page.">
   <meta name="theme-color" content="#efefe7">
   <title>Arithmetic practice</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <script defer src="questions.js?v=3"></script>
-  <script defer src="app.js?v=4"></script>
+  <script defer src="race.js?v=1"></script>
+  <script defer src="app.js?v=5"></script>
 </head>
 <body>
   <main class="shell">
     <header class="top">
       <button id="exit" class="quiet" type="button" hidden>← Setup</button>
     </header>
-    <form id="setup" class="screen setup">
+    <section id="menu" class="screen setup mode-menu">
+      <button id="solo" class="primary" type="button">Solo</button>
+      <button id="multi" class="primary" type="button">Multiplayer</button>
+    </section>
+    <section id="online" class="screen setup" hidden>
+      <button id="host-room" class="primary" type="button">Host room</button>
+      <form id="join-room" class="join-room">
+        <label>Room code<input id="room-code" type="text" minlength="4" maxlength="4" pattern="[A-Za-z]{4}" autocapitalize="characters" required></label>
+        <button class="primary" type="submit">Join</button>
+      </form>
+    </section>
+    <section id="lobby" class="screen setup" hidden>
+      <h1 id="lobby-code"></h1>
+      <ul id="lobby-players" class="race-list"></ul>
+      <form id="profile" class="profile">
+        <label>Name<input id="player-name" maxlength="18" required></label>
+        <label>Emoji<select id="player-emoji"></select></label>
+        <button class="primary" type="submit">Save</button>
+      </form>
+      <button id="start-race" class="primary" type="button" hidden>Start race</button>
+    </section>
+    <p id="race-error" class="error" role="status" hidden></p>
+    <form id="setup" class="screen setup" hidden>
       <fieldset>
         <legend>Operation</legend>
         <div class="operations">
@@ -44,6 +67,7 @@
       <button class="primary start" type="submit">Start <span aria-hidden="true">→</span></button>
     </form>
     <section id="game" class="screen game" aria-label="Practice round" hidden>
+      <ul id="race-board" class="race-list race-board" aria-label="Leaderboard" hidden></ul>
       <div class="game-top">
         <span id="progress"></span>
         <time id="timer" aria-label="Elapsed time">0:00.0</time>
@@ -75,6 +99,7 @@
       <p id="best" class="best" hidden></p>
       <button class="primary" id="again" type="button">Go again <span aria-hidden="true">→</span></button>
     </section>
+    <div id="emoji-sweep" aria-hidden="true"></div>
   </main>
 </body>
 </html>

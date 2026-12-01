@@ -3,12 +3,17 @@ import { items } from '@wix/data';
 import { auth } from '@wix/essentials';
 import { createRoom, command, view, GameError } from '../../game/engine.mjs';
 
+import { createDrill, drillCommand, drillView, roomWord } from '../../game/drill.mjs';
+
 export const prerender = false;
 
 const COLLECTION = 'MatchingBloxxStates';
 const ROOM = 'room';
 const origins = new Set(['https://exams.bebrighton.net', 'http://localhost:4177', 'http://127.0.0.1:4177']);
 const sharedActions = new Set(['join', 'start', 'finish']);
+const drillActions = new Set(['join', 'profile', 'start', 'solve', 'leave']);
+const isDrill = (code: string) => /^[A-Z]{4}$/.test(code);
+const roomView = (room: any, actor: string) => room.drill ? drillView(room, actor) : view(room, actor);
 const playerActions = new Set(['answer', 'drop', 'steady', 'gust', 'next', 'arcadeDrop', 'arcadePass']);
 const MAX_REQUEST_LENGTH = 24576;
 const insert = auth.elevate(items.insert);
@@ -60,7 +65,7 @@ function rowsFor(code: string, fresh: boolean): Promise<Row[]> {
   const previous = cached.get(code);
   if (previous && previous.until > Date.now()) return previous.rows;
   const rows = loadRows(code);
-  cached.set(code, { until: Date.now() + 1100, rows });
+  cached.set(code, { until: Date.now() + (isDrill(code) ? 200 : 1100), rows });
   if (cached.size > 120) cached.delete(cached.keys().next().value!);
   rows.catch(() => { if (cached.get(code)?.rows === rows) cached.delete(code); });
   return rows;
@@ -107,9 +112,10 @@ async function pruneExpired() {
     await cleanup(expired.items.map(row => row._id!));
   } catch { /* A failed sweep is retried when another room opens. */ }
 }
-async function create(code: string, actor: string, presenter: string, setup: unknown) {
+async function create(code: string, actor: string, presenter: string, setup: unknown, drillInput?: unknown) {
   if (actor === presenter) throw new GameError('The presenter needs a separate key.', 400);
-  const room = createRoom(code, actor, presenter, Date.now(), crypto.getRandomValues(new Uint32Array(1))[0], setup);
+  const room = drillInput ? createDrill(code, actor, drillInput) :
+    createRoom(code, actor, presenter, Date.now(), crypto.getRandomValues(new Uint32Array(1))[0], setup);
   const generation = crypto.getRandomValues(new Uint32Array(1))[0].toString(16);
   const row = makeRow(code, ROOM, 0, { generation, value: room, together: true }, room.expiresAt);
   try { await insert(COLLECTION, row); }
@@ -122,15 +128,16 @@ async function create(code: string, actor: string, presenter: string, setup: unk
     }
     try {
       const existing = unpack(rows, code).room;
-      if (existing.host === actor && existing.presenter === presenter) return view(existing, actor);
+      if (existing.host === actor && (existing.drill || existing.presenter === presenter)) return roomView(existing, actor);
     } catch (error) {
       if (!(error instanceof GameError) || error.status !== 410) throw error;
     }
     throw new GameError('That room code is taken. Try another code.', 409);
   }
   cached.delete(code);
-  await pruneExpired();
-  return view(room, actor);
+  if (drillInput) void pruneExpired();
+  else await pruneExpired();
+  return roomView(room, actor);
 }
 interface Move {
   actor: string;
@@ -159,7 +166,8 @@ async function commit(code: string, moves: Move[]) {
           ? input.requestId : '';
         const joined = input.type === 'join' && room.players.some((p: any) => p.key === actor);
         if ((!id || receipts[actor] !== id) && !joined) {
-          command(room, actor, input.type, input, move.time);
+          if (room.drill) drillCommand(room, actor, input.type, input, move.time);
+          else command(room, actor, input.type, input, move.time);
           if (id) receipts[actor] = id;
           changed = true;
         }
@@ -185,7 +193,7 @@ async function commit(code: string, moves: Move[]) {
         await cleanup(ids);
       }
     }
-    for (const move of accepted) move.resolve(view(room, move.actor));
+    for (const move of accepted) move.resolve(roomView(room, move.actor));
     for (const [move, error] of refused) move.reject(error);
     return;
   }
@@ -194,10 +202,10 @@ async function commit(code: string, moves: Move[]) {
 function schedule(code: string, queue: Queue) {
   if (queue.scheduled) return;
   queue.scheduled = true;
-  const delay = Math.max(90, queue.nextWrite - Date.now());
+  const delay = Math.max(isDrill(code) ? 12 : 90, queue.nextWrite - Date.now());
   setTimeout(async () => {
     const moves = queue.moves.splice(0);
-    queue.nextWrite = Date.now() + 1400;
+    queue.nextWrite = Date.now() + (isDrill(code) ? 0 : 1400);
     try { await commit(code, moves); }
     catch (error) { for (const move of moves) move.reject(error); }
     finally {
@@ -211,7 +219,7 @@ function schedule(code: string, queue: Queue) {
   }, delay);
 }
 function mutate(code: string, actor: string, input: any): Promise<any> {
-  if (!sharedActions.has(input.type) && !playerActions.has(input.type)) throw new GameError('Unknown game action.', 400);
+  if (isDrill(code) ? !drillActions.has(input.type) : !sharedActions.has(input.type) && !playerActions.has(input.type)) throw new GameError('Unknown game action.', 400);
   const queue = rooms.get(code) || { moves: [], nextWrite: 0, scheduled: false };
   rooms.set(code, queue);
   return new Promise((resolve, reject) => {
@@ -235,11 +243,20 @@ export const POST: APIRoute = async ({ request }) => {
     let input: any;
     try { input = JSON.parse(text); } catch { throw new GameError('Invalid request.', 400); }
     if (!input || typeof input.type !== 'string') throw new GameError('Invalid request.', 400);
-    const code = String(input.code || '');
-    if (!/^\d{6}$/.test(code)) throw new GameError('Enter a six-digit room code.', 400);
     const actor = await digest(input.token);
-    if (input.type === 'create') return send(await create(code, actor, await digest(input.presenterToken), input.setup));
-    if (input.type === 'state') return send(view(unpack(await rowsFor(code, false), code).room, actor));
+    if (input.type === 'drillCreate') {
+      for (let attempt = 0; attempt < 24; attempt++) {
+        try { return send(await create(roomWord(), actor, '', input.setup, input)); }
+        catch (error) {
+          if (!(error instanceof GameError) || error.status !== 409) throw error;
+        }
+      }
+      throw new GameError('Could not find a free room code. Try again.', 503);
+    }
+    const code = String(input.code || '').toUpperCase();
+    if (!/^\d{6}$/.test(code) && !isDrill(code)) throw new GameError('Check your room code.', 400);
+    if (input.type === 'create' && !isDrill(code)) return send(await create(code, actor, await digest(input.presenterToken), input.setup));
+    if (input.type === 'state') return send(roomView(unpack(await rowsFor(code, false), code).room, actor));
     return send(await mutate(code, actor, input));
   } catch (error) {
     if (error instanceof GameError) return send({ error: error.message }, error.status);
