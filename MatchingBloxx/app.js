@@ -208,7 +208,7 @@
     var sets=savedRoom(poolKey);
     return Array.isArray(sets)?sets:[];
   }
-  var grammarPools = [
+  var builtInPools = [
     {id:'builtin-gerunds', mode:'match', set:{name:'Gerunds vs Infinitives',sameOptions:false,rows:[
       ['She enjoys ___ books after school.','reading','to read'],
       ['We decided ___ the bus.','to take','taking'],
@@ -235,19 +235,33 @@
         ['We have seen that film.','Present Perfect'],['They have cleaned the room.','Present Perfect'],
         ['I have to go now.','Obligation'],['She has to wear a uniform.','Obligation'],
         ['We have to be quiet here.','Obligation'],['Tom has to get up early.','Obligation']
-      ]}}
+      ]}},
+    {id:'builtin-emotions',mode:'match',set:{name:'5C Emotions and Feelings',sameOptions:false,rows:[
+      ['confident','seguro de sí','nervioso/a','apenado/a','envidioso/a'],
+      ['miserable','desdichado/a','alegre','tranquilo/a','orgulloso/a'],
+      ['calm','tranquilo/a','nervioso/a','alterado/a','celoso/a'],
+      ['nervous','nervioso/a','tranquilo/a','orgulloso/a','alegre'],
+      ['proud','orgulloso/a','culpable','solo/a','envidioso/a'],
+      ['envious','envidioso/a','orgulloso/a','tranquilo/a','culpable'],
+      ['delighted','encantado/a','desdichado/a','nervioso/a','solo/a'],
+      ['upset','alterado/a','tranquilo/a','encantado/a','orgulloso/a'],
+      ['cheerful','alegre','desdichado/a','culpable','nervioso/a'],
+      ['guilty','culpable','orgulloso/a','encantado/a','envidioso/a'],
+      ['lonely','solo/a','orgulloso/a','alegre','tranquilo/a'],
+      ['jealous','celoso/a','culpable','tranquilo/a','encantado/a']
+    ]}}
   ];
   function isBuiltIn(id) {
-    return id==='default' || grammarPools.some(function(entry){return entry.id===id;});
+    return id==='default' || builtInPools.some(function(entry){return entry.id===id;});
   }
   function optionsFor(mode, selected) {
-    return [{id:'default',mode:mode,set:BloxxArcade.config(mode).set}].concat(grammarPools,library())
+    return [{id:'default',mode:mode,set:BloxxArcade.config(mode).set}].concat(builtInPools,library())
       .filter(function(entry){return entry.mode===mode;}).map(function(entry){
         return '<option value="'+esc(entry.id)+'"'+(entry.id===selected?' selected':'')+'>'+esc(entry.set.name)+(isBuiltIn(entry.id)?' (built in)':'')+'</option>';
       }).join('');
   }
   function loadPool(mode, id) {
-    var saved=grammarPools.concat(library()).filter(function(entry){return entry.id===id && entry.mode===mode;})[0];
+    var saved=builtInPools.concat(library()).filter(function(entry){return entry.id===id && entry.mode===mode;})[0];
     return BloxxArcade.config(mode,saved?saved.set:null);
   }
   function openScreenSetup() {
@@ -731,7 +745,7 @@
       if(practice)html+='<button type="button" id="leave" class="cabinet-button cabinet-secondary">Back to menu</button>';
       html+='</div></section></div>';
     } else {
-      html+='<div class="lane-info"><h2 class="screen-prompt">'+(matching?(/_{2,}|[.!?]$/.test(me.prompt)?esc(me.prompt):'___ '+esc(me.prompt)):
+      html+='<div class="lane-info"><h2 class="screen-prompt">'+(matching?(/^\S+$|_{2,}|[.!?]$/.test(me.prompt)?esc(me.prompt):'___ '+esc(me.prompt)):
         esc(me.prompt))+'</h2>';
       if(!matching)html+='<p class="lane-instruction">'+esc(state.arcade.instruction)+'</p>';
       var targets=state.players.filter(function(p){return p.id!==me.id && p.canReceiveGust;});

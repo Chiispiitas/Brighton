@@ -154,7 +154,7 @@
         selected = matching?-1:0;
         headline.textContent = view.score + ' pts · ' + (tile.finished ? 'Finished' : view.round + '/' + turns);
         prompt.textContent = tile.finished ? view.floors + (view.floors===1?' floor':' floors') :
-          (matching && !/_{2,}|[.!?]$/.test(view.prompt)?'___ ':'') + view.prompt;
+          (matching && !/^\S+$|_{2,}|[.!?]$/.test(view.prompt)?'___ ':'') + view.prompt;
         if(!matching && !tile.finished) {
           var instruction=document.createElement('small');
           instruction.textContent=config.set.instruction;
