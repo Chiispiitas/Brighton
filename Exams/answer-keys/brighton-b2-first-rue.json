@@ -282,19 +282,19 @@
       "minWords": 2,
       "maxWords": 5,
       "answers": [
-        "will be made to train"
+        "have not seen Rosa since"
       ],
       "components": [
         {
           "points": 1,
           "any": [
-            "will be made"
+            "have not seen"
           ]
         },
         {
           "points": 1,
           "any": [
-            "to train"
+            "Rosa since"
           ]
         }
       ]
@@ -306,21 +306,21 @@
       "minWords": 2,
       "maxWords": 5,
       "answers": [
-        "provided i kept",
-        "provided that i kept"
+        "did not have to book",
+        "did not have to reserve"
       ],
       "components": [
         {
           "points": 1,
           "any": [
-            "provided",
-            "provided that"
+            "did not have to"
           ]
         },
         {
           "points": 1,
           "any": [
-            "i kept"
+            "book",
+            "reserve"
           ]
         }
       ]
@@ -332,21 +332,19 @@
       "minWords": 2,
       "maxWords": 5,
       "answers": [
-        "i had told you",
-        "i'd told you"
+        "wishes she had not sold"
       ],
       "components": [
         {
           "points": 1,
           "any": [
-            "i had told",
-            "i'd told"
+            "wishes she"
           ]
         },
         {
           "points": 1,
           "any": [
-            "you"
+            "had not sold"
           ]
         }
       ]
@@ -358,19 +356,25 @@
       "minWords": 2,
       "maxWords": 5,
       "answers": [
-        "succeeded in getting"
+        "such heavy rain that",
+        "such heavy rainfall that",
+        "such a heavy downpour that",
+        "such a downpour that"
       ],
       "components": [
         {
           "points": 1,
           "any": [
-            "succeeded in"
+            "such heavy rain",
+            "such heavy rainfall",
+            "such a heavy downpour",
+            "such a downpour"
           ]
         },
         {
           "points": 1,
           "any": [
-            "getting"
+            "that"
           ]
         }
       ]
@@ -382,19 +386,23 @@
       "minWords": 2,
       "maxWords": 5,
       "answers": [
-        "in spite of feeling"
+        "is said to date",
+        "is said to originate",
+        "is said to be"
       ],
       "components": [
         {
           "points": 1,
           "any": [
-            "in spite of"
+            "is said"
           ]
         },
         {
           "points": 1,
           "any": [
-            "feeling"
+            "to date",
+            "to originate",
+            "to be"
           ]
         }
       ]
@@ -406,19 +414,19 @@
       "minWords": 2,
       "maxWords": 5,
       "answers": [
-        "is unlikely to come"
+        "as long as you promise"
       ],
       "components": [
         {
           "points": 1,
           "any": [
-            "is unlikely"
+            "as long as"
           ]
         },
         {
           "points": 1,
           "any": [
-            "to come"
+            "you promise"
           ]
         }
       ]

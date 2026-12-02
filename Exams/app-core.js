@@ -417,7 +417,7 @@
    Immutable answer-key release bridge
    ---------------------------------------------- */
 (() => {
-  const ANSWER_KEY_VERSION = "2026-11-28.2";
+  const ANSWER_KEY_VERSION = "2026-12-02.1";
   const VERSION_SEPARATOR = "@@";
   const VERSIONED_POST_ENDPOINT = /\/(?:submitExam|submitTest|updateProgress)(?:\?|$)/i;
   const VERSIONED_RESULT_ENDPOINT = /\/(?:getResults|getTestResults|getProgress)(?:\?|$)/i;
