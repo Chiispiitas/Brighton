@@ -131,7 +131,7 @@
       const count = getExamsForLevel(level).length;
       const countNode = button.querySelector(`[data-level-count="${cssEscape(level)}"]`) || button.querySelector("small");
       if (countNode) countNode.textContent = count ? `${count} exam${count === 1 ? "" : "s"}` : "No exams yet";
-      button.classList.toggle("empty", count === 0);
+      button.classList.toggle("is-unavailable", count === 0);
       button.classList.toggle("has-exams", count > 0);
       button.setAttribute("aria-label", `${level} exams, ${count} available`);
     });

@@ -165,6 +165,7 @@
 
   levelButtons.forEach((button) => {
     const count = originalTests(button.dataset.level).length;
+    button.classList.toggle('is-unavailable', count === 0);
     button.querySelector('small').textContent = count ? `${count} test${count === 1 ? '' : 's'}` : 'No tests yet';
     button.addEventListener('click', () => openLevel(button));
   });
