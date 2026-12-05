@@ -27,13 +27,13 @@
   }
 
   function tableData(table) {
-    const headers = Array.from(table.querySelectorAll("thead th")).map(th => th.classList.contains("result-action-heading") ? "" : text(th));
+    const headers = Array.from(table.querySelectorAll("thead th")).map(text);
     const columns = headers.map((label, index) => ({label,index})).filter(item => item.label);
     const rows = Array.from(table.querySelectorAll("tbody tr"))
       .filter(row => row.querySelectorAll("td").length >= headers.length)
       .map(row => columns.map(column => {
         const cell = row.cells[column.index].cloneNode(true);
-        cell.querySelectorAll("button, .result-row-context").forEach(button => button.remove());
+        cell.querySelectorAll("button").forEach(button => button.remove());
         cell.querySelectorAll("br").forEach(br => br.replaceWith(" · "));
         return text(cell);
       }));

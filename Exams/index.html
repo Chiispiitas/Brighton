@@ -25,28 +25,46 @@
   <meta name="twitter:image" content="https://exams.bebrighton.net/Exams/assets/og-whatsapp.jpg?v=20260922b" />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="stylesheet" href="portal.css" />
-  <link rel="stylesheet" href="assessment.css?v=20261205-cover" />
+  <link rel="stylesheet" href="home.css" />
 </head>
-<body class="assessment-portal assessment-area-home">
-  <main class="portal-main assessment-home-list">
-    <header class="assessment-cover">
-      <div class="assessment-cover-title">
-        <img src="assets/brighton-logo.png" alt="Brighton English School" width="220" />
-        <h1>Assessment<br />Center</h1>
-      </div>
-      <div class="assessment-mascot" aria-hidden="true"></div>
+<body class="assessment-home-body">
+  <main class="assessment-home">
+    <header class="assessment-home-header">
+      <img class="assessment-home-logo" src="assets/brighton-logo.png" alt="Brighton English School" />
+      <p class="eyebrow">Digital assessment platform</p>
+      <h1>Assessment Center</h1>
+      <p class="assessment-home-intro">Choose the type of assessment you want to manage.</p>
     </header>
 
-    <nav class="assessment-directory" aria-label="Assessment areas">
-      <a href="teacher.html">
-        <strong>Exams</strong>
-        <span>Level exams, practice papers and live progress</span>
+    <section class="assessment-choice-grid" aria-label="Assessment areas">
+      <a class="assessment-choice-card assessment-choice-exams" href="teacher.html">
+        <div class="assessment-choice-topline">
+          <span class="assessment-choice-label">Exams</span>
+          <span class="assessment-choice-icon" aria-hidden="true">✦</span>
+        </div>
+        <div>
+          <h2>Exams</h2>
+          <p>Open the full exam platform for formal assessment sessions, student progress and results.</p>
+        </div>
+        <span class="assessment-choice-link">Open Exams <span aria-hidden="true">→</span></span>
       </a>
-      <a href="tests.html">
-        <strong>Tests</strong>
-        <span>Unit tests and their variations</span>
+
+      <a class="assessment-choice-card assessment-choice-tests" href="tests.html">
+        <div class="assessment-choice-topline">
+          <span class="assessment-choice-label">Tests</span>
+          <span class="assessment-choice-icon" aria-hidden="true">☆</span>
+        </div>
+        <div>
+          <h2>Tests</h2>
+          <p>Open the test area for shorter assessments, quizzes and focused skill checks.</p>
+        </div>
+        <span class="assessment-choice-link">Open Tests <span aria-hidden="true">→</span></span>
       </a>
-    </nav>
+    </section>
+
+    <footer class="assessment-home-footer">
+      Brighton English School · Digital Assessment Platform
+    </footer>
   </main>
 </body>
 </html>

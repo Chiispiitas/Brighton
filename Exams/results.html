@@ -25,25 +25,25 @@
   <meta name="twitter:image" content="https://exams.bebrighton.net/Exams/assets/og-whatsapp.jpg?v=20260922b" />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="stylesheet" href="portal.css" />
-  <link rel="stylesheet" href="assessment.css?v=20261205-cover" />
 </head>
-<body class="assessment-portal assessment-results">
+<body>
   <header class="portal-header">
     <a class="portal-brand" href="teacher.html" aria-label="Brighton English School teacher area">
       <img src="assets/brighton-logo.png" alt="Brighton English School" />
     </a>
     <div class="portal-title-block">
-      <h1>Exam Results</h1>
+      <p class="eyebrow">Teacher area</p>
+      <h1>Results Dashboard</h1>
     </div>
     <nav class="header-actions">
-      <a class="secondary-btn" href="teacher.html">Back to Exams</a>
+      <a class="secondary-btn" href="teacher.html">Teacher Main</a>
     </nav>
   </header>
 
   <main class="portal-main results-main">
     <section class="filter-card">
       <label>
-        <span>Class code</span>
+        <span>Class ID</span>
         <input id="classIdInput" type="text" placeholder="Example: H-42" />
       </label>
       <label>
@@ -54,13 +54,16 @@
       </label>
       <label>
         <span>Student</span>
-        <input id="studentInput" type="text" placeholder="Filter by name" />
+        <input id="studentInput" type="text" placeholder="Optional: student name" />
       </label>
-      <button id="loadBtn" class="primary-btn" type="button">Load results</button>
-      <button id="clearBtn" class="secondary-btn" type="button">Clear</button>
+      <button id="loadBtn" class="primary-btn">Load results</button>
+      <button id="clearBtn" class="secondary-btn">Clear</button>
+      <button id="exportBtn" class="secondary-btn">Export CSV</button>
+      <button id="downloadPngBtn" class="secondary-btn" type="button">Download PNG</button>
+      <button id="shareLinkBtn" class="secondary-btn" type="button">Share link</button>
     </section>
 
-    <section class="summary-grid" hidden aria-label="Results summary">
+    <section class="summary-grid">
       <article class="summary-card"><span>Total</span><strong id="summaryTotal">0</strong></article>
       <article class="summary-card"><span>Average</span><strong id="summaryAverage">—</strong></article>
       <article class="summary-card"><span>Highest</span><strong id="summaryHighest">—</strong></article>
@@ -87,7 +90,7 @@
               <th>Current</th>
               <th>Last update</th>
               <th>Time</th>
-              <th class="result-action-heading"><span class="assessment-sr-only">Actions</span></th>
+              <th></th>
             </tr>
           </thead>
           <tbody id="progressBody">
@@ -101,19 +104,11 @@
       <div class="section-head">
         <div>
           <h2>Submissions</h2>
-          <p id="resultsStatus" class="muted">Enter a class code to see results.</p>
+          <p id="resultsStatus" class="muted">Enter a class ID and load results.</p>
         </div>
-        <details id="resultActions" class="result-actions" hidden>
-          <summary>Export and share</summary>
-          <div class="result-action-menu">
-            <button id="exportBtn" class="secondary-btn">Export CSV</button>
-            <button id="downloadPngBtn" class="secondary-btn" type="button">Download PNG</button>
-            <button id="shareLinkBtn" class="secondary-btn" type="button">Share link</button>
-          </div>
-        </details>
       </div>
       <div class="table-wrap">
-        <table class="results-table submission-table">
+        <table class="results-table">
           <thead>
             <tr>
               <th>Student</th>
@@ -123,7 +118,7 @@
               <th>Score</th>
               <th>%</th>
               <th>Parts</th>
-              <th class="result-action-heading"><span class="assessment-sr-only">Actions</span></th>
+              <th></th>
             </tr>
           </thead>
           <tbody id="resultsBody"></tbody>
@@ -149,7 +144,7 @@
   <script src="config.js?v=20261110-direct-deploy1"></script>
   <script src="shared-grading.js"></script>
   <script src="writing-scoring.js?v=20261128-b2-first"></script>
-  <script src="results.js?v=20261205"></script>
-  <script src="results-png.js?v=20261205"></script>
+  <script src="results.js?v=20261128-b2-first"></script>
+  <script src="results-png.js?v=20261024-png1"></script>
 </body>
 </html>
