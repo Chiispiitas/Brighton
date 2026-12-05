@@ -25,33 +25,30 @@
   <meta name="twitter:image" content="https://exams.bebrighton.net/Exams/assets/og-whatsapp.jpg?v=20260922b" />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="stylesheet" href="portal.css" />
-  <link rel="stylesheet" href="exam-levels.css" />
+  <link rel="stylesheet" href="assessment.css?v=20261205" />
 </head>
-<body>
+<body class="assessment-portal">
   <header class="portal-header">
     <a class="portal-brand" href="index.html" aria-label="Brighton Assessment Center">
       <img src="assets/brighton-logo.png" alt="Brighton English School" />
     </a>
     <div class="portal-title-block">
-      <p class="eyebrow">Teacher area</p>
-      <h1>Exam Control Panel</h1>
+      <h1>Exams</h1>
     </div>
     <nav class="header-actions">
-      <a class="secondary-btn" href="index.html">Assessment Home</a>
-      <a class="secondary-btn" href="results.html">Results Dashboard</a>
+      <a class="secondary-btn" href="index.html">Assessment Center</a>
+      <a class="secondary-btn" href="results.html">Results</a>
     </nav>
   </header>
 
   <main class="portal-main exam-level-main">
     <section id="examLevelScreen" class="exam-level-screen" aria-labelledby="examLevelTitle">
       <header class="exam-level-intro">
-        <p class="eyebrow">Exams</p>
         <h2 id="examLevelTitle">Choose a level</h2>
-        <p>Select a CEFR level to see the formal exams available for that level.</p>
-        <span id="catalogStatus" class="exam-catalog-status">Loading exam catalog...</span>
+        <span id="catalogStatus" class="catalog-status" role="status">Loading exam catalog...</span>
       </header>
 
-      <div class="exam-level-grid" aria-label="CEFR exam levels">
+      <div class="assessment-level-grid" aria-label="CEFR exam levels">
         <button class="exam-level-button level-a1" type="button" data-level="A1" aria-label="Choose A1 exams">
           <strong>A1</strong><small data-level-count="A1">—</small>
         </button>
@@ -78,23 +75,13 @@
         <span aria-hidden="true">←</span> Back to levels
       </button>
 
-      <section class="available-exams-panel">
-        <div class="brand-strip available-ribbon" aria-hidden="true">
-          <span>☆</span><span>♡</span><span>✦</span><span>○</span><span>✶</span>
-        </div>
-        <div class="toolbar-card exams-toolbar">
-          <div class="toolbar-content">
-            <div>
-              <p id="selectedExamLevelLabel" class="eyebrow">A1 level</p>
-              <h2 id="selectedExamLevelTitle">A1 Exams</h2>
-              <p id="apiStatus" class="muted">Loading available exams...</p>
-            </div>
-            <button id="refreshBtn" class="primary-btn small" type="button">Refresh</button>
-          </div>
-        </div>
-      </section>
+      <div class="catalog-heading">
+        <h2 id="selectedExamLevelTitle">Exams</h2>
+        <button id="refreshBtn" class="secondary-btn" type="button">Refresh</button>
+        <p id="apiStatus" class="catalog-status" role="status"></p>
+      </div>
 
-      <section id="examGrid" class="exam-grid" aria-live="polite"></section>
+      <section id="examGrid" class="assessment-list" aria-label="Exams for this level"></section>
     </section>
   </main>
 
@@ -102,6 +89,6 @@
 
   <script src="app-core.js"></script>
   <script src="config.js?v=20261128-test6"></script>
-  <script src="teacher.js?v=20260922-custom-domain1"></script>
+  <script src="teacher.js?v=20261205"></script>
 </body>
 </html>

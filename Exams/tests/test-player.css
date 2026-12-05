@@ -5,3 +5,20 @@
 
 @import url("./test-player-base.css");
 @import url("./test-mobile.css");
+
+.test-start .start-card { border-radius: 16px; }
+.test-start .brand-strip,
+.test-start #startEyebrow,
+.test-start #metaType { display: none; }
+.test-start .start-logo-row { padding: 14px 16px 0; text-align: start; }
+.test-start .start-logo-row img { width: 132px; }
+.test-start .test-meta { margin-top: .65rem; }
+.test-start .test-meta span { padding: 0; border: 0; background: transparent; color: #455263; }
+.test-start .student-form label { text-transform: none; letter-spacing: normal; }
+.test-start .primary-btn { color: #202631; }
+@media (max-width: 720px) {
+  .test-start .start-grid { padding: 14px 16px; gap: 14px; }
+  .test-start .start-grid h1 { font-size: clamp(25px, 6.6vw, 35px); }
+  .test-start .start-grid h2 { font-size: 19px; margin-top: .25rem; }
+  .test-start .student-form { padding: 12px; gap: 7px; }
+}

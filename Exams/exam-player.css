@@ -204,3 +204,34 @@ html.brighton-exam-player {
 @media (forced-colors: active) {
   .brighton-exam-player .q-pill.active, .brighton-exam-player .part-nav-card.active, .brighton-exam-player .choice-button.selected { outline: 2px solid Highlight !important; outline-offset: -2px !important; }
 }
+
+/* Keep the entry form close to the paper details on short screens. */
+.brighton-exam-player .start-card { border-radius: 16px !important; }
+.brighton-exam-player .start-card .brand-strip,
+.brighton-exam-player .start-grid .eyebrow { display: none !important; }
+.brighton-exam-player .start-card .start-logo-row {
+  justify-content: start !important;
+  padding: 14px clamp(16px, 4vw, 44px) 0 !important;
+}
+.brighton-exam-player .start-card .start-logo-row img {
+  width: 132px !important;
+  height: 36px !important;
+}
+.brighton-exam-player .start-card .exam-meta { gap: .3rem .8rem !important; margin-top: .65rem !important; }
+.brighton-exam-player .start-card .exam-meta span {
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  color: #455263 !important;
+}
+.brighton-exam-player .start-card .student-form label {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+@media (max-width: 720px) {
+  .brighton-exam-player .start-card .start-grid { padding: 14px 16px !important; gap: 14px !important; }
+  .brighton-exam-player .start-card h1 { font-size: clamp(25px, 6.6vw, 35px) !important; margin-bottom: .25rem !important; }
+  .brighton-exam-player .start-card h2 { font-size: 19px !important; margin-bottom: .4rem !important; }
+  .brighton-exam-player .start-card .start-copy { font-size: 13px !important; line-height: 1.45 !important; }
+  .brighton-exam-player .start-card .student-form { padding: 12px !important; gap: 7px !important; }
+}

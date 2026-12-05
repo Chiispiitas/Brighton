@@ -14,7 +14,6 @@
   const selectedLevelSection = document.querySelector("#selectedExamLevel");
   const levelButtons = Array.from(document.querySelectorAll(".exam-level-button"));
   const backToLevelsBtn = document.querySelector("#backToExamLevels");
-  const selectedLevelLabel = document.querySelector("#selectedExamLevelLabel");
   const selectedLevelTitle = document.querySelector("#selectedExamLevelTitle");
   const catalogStatus = document.querySelector("#catalogStatus");
   const examGrid = document.querySelector("#examGrid");
@@ -42,7 +41,7 @@
     usingFallback = false;
 
     if (catalogStatus) catalogStatus.textContent = "Loading exam catalog...";
-    if (selectedLevel && examGrid) examGrid.innerHTML = renderLoadingCards();
+    if (selectedLevel && apiStatus) apiStatus.textContent = "Loading exams…";
 
     try {
       if (!apiBase || apiBase.includes("YOUR-WIX")) throw new Error("Brighton Database not configured");
@@ -55,11 +54,11 @@
 
       allExams = Array.isArray(data.exams) ? data.exams : [];
       updateLevelCounts();
-      if (catalogStatus) catalogStatus.textContent = `${allExams.length} exam${allExams.length === 1 ? "" : "s"} available from Brighton Database.`;
+      if (catalogStatus) catalogStatus.textContent = "";
 
       if (selectedLevel && preserveLevel) renderSelectedLevel();
       else openLevelFromUrlIfPresent();
-    } catch (error) {
+    } catch {
       const fallback = Array.isArray(config.FALLBACK_EXAMS) ? config.FALLBACK_EXAMS : [];
       allExams = fallback;
       usingFallback = true;
@@ -67,11 +66,11 @@
 
       if (catalogStatus) {
         catalogStatus.textContent = fallback.length
-          ? "Brighton Database is unavailable. Showing the local exam catalog."
+          ? "Showing the last available exam list."
           : "Could not load the exam catalog.";
       }
 
-      if (selectedLevel && preserveLevel) renderSelectedLevel(error);
+      if (selectedLevel && preserveLevel) renderSelectedLevel();
       else openLevelFromUrlIfPresent();
     }
   }
@@ -86,24 +85,25 @@
     selectedLevel = normalized;
     levelScreen.hidden = true;
     selectedLevelSection.hidden = false;
-    selectedLevelLabel.textContent = `${normalized} level`;
     selectedLevelTitle.textContent = `${normalized} Exams`;
     syncLevelUrl(normalized);
     renderSelectedLevel();
 
     requestAnimationFrame(() => {
       backToLevelsBtn?.focus({ preventScroll: true });
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0 });
     });
   }
 
   function showLevelSelection() {
+    const previousLevel = selectedLevel;
     selectedLevel = "";
     selectedLevelSection.hidden = true;
     levelScreen.hidden = false;
     examGrid.innerHTML = "";
     syncLevelUrl("");
-    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
+    levelButtons.find(button => button.dataset.level === previousLevel)?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
   }
 
   function openLevelFromUrlIfPresent() {
@@ -130,7 +130,7 @@
       const level = normalizeLevel(button.dataset.level || "");
       const count = getExamsForLevel(level).length;
       const countNode = button.querySelector(`[data-level-count="${cssEscape(level)}"]`) || button.querySelector("small");
-      if (countNode) countNode.textContent = `${count} exam${count === 1 ? "" : "s"}`;
+      if (countNode) countNode.textContent = count ? `${count} exam${count === 1 ? "" : "s"}` : "No exams yet";
       button.classList.toggle("empty", count === 0);
       button.classList.toggle("has-exams", count > 0);
       button.setAttribute("aria-label", `${level} exams, ${count} available`);
@@ -140,18 +140,14 @@
   /* ----------------------------------------------
   RENDER SELECTED LEVEL
   ---------------------------------------------- */
-  function renderSelectedLevel(error) {
+  function renderSelectedLevel() {
     if (!selectedLevel) return;
 
     const exams = getExamsForLevel(selectedLevel);
-    const sourceText = usingFallback ? "Local exam catalog" : "Brighton Database";
-
     if (apiStatus) {
-      if (error && !exams.length) {
-        apiStatus.textContent = `Could not connect to Brighton Database. No local ${selectedLevel} exams are configured.`;
-      } else {
-        apiStatus.textContent = `${sourceText} · ${exams.length} ${selectedLevel} exam${exams.length === 1 ? "" : "s"}`;
-      }
+      apiStatus.textContent = usingFallback
+        ? (exams.length ? "Showing the last available exam list." : "Could not load exams for this level.")
+        : "";
     }
 
     renderExams(exams);
@@ -159,7 +155,7 @@
 
   function getExamsForLevel(level) {
     const normalized = normalizeLevel(level);
-    return allExams.filter((exam) => normalizeLevel(exam.level) === normalized);
+    return allExams.filter(exam => exam.isActive !== false && normalizeLevel(exam.level) === normalized);
   }
 
   /* ----------------------------------------------
@@ -169,45 +165,28 @@
     if (!examGrid) return;
 
     if (!exams.length) {
-      examGrid.innerHTML = `
-        <article class="exam-card exam-empty-card">
-          <span class="tag status-tag">Coming soon</span>
-          <h2>No ${escapeHtml(selectedLevel)} exams yet</h2>
-          <p class="muted">This level is ready in the Exam platform, but no formal exam has been added to the catalog yet.</p>
-        </article>
-      `;
+      examGrid.innerHTML = `<p class="assessment-empty">No ${escapeHtml(selectedLevel)} exams yet.</p>`;
       return;
     }
 
-    examGrid.innerHTML = exams.map((exam) => {
-      const shareUrl = resolveExamUrl(exam);
-      const resultsUrl = `results.html?examId=${encodeURIComponent(exam.examId || "")}`;
-      const active = exam.isActive !== false;
+    const b2Papers = exams.filter(exam => /^brighton-b2-first-(?:rue|writing|listening(?:-test6)?)$/.test(exam.examId));
+    const practice = exams.filter(exam => /\bpractice\b/i.test(exam.title) && !b2Papers.includes(exam));
+    const other = exams.filter(exam => !b2Papers.includes(exam) && !practice.includes(exam));
+    const paperOrder = ["Reading and Use of English", "Writing", "Listening"];
+    b2Papers.sort((a, b) => paperOrder.indexOf(a.skill) - paperOrder.indexOf(b.skill));
 
-      return `
-        <article class="exam-card ${active ? "" : "exam-card-inactive"}">
-          <div>
-            <div class="exam-meta">
-              <span class="tag">${escapeHtml(exam.level || "Exam")}</span>
-              <span class="tag">${escapeHtml(exam.skill || "Digital")}</span>
-              <span class="tag status-tag">${active ? "Active" : "Inactive"}</span>
-            </div>
-            <h2 style="margin-top:10px">${escapeHtml(exam.title || "Untitled exam")}</h2>
-            <p class="muted">${escapeHtml(exam.description || "No description added.")}</p>
-          </div>
-          <div class="exam-meta">
-            <span class="tag">${Number(exam.totalQuestions || 0)} questions</span>
-            <span class="tag">${Number(exam.maxScore || 0)} points</span>
-            <span class="tag">ID: ${escapeHtml(exam.examId || "—")}</span>
-          </div>
-          <div class="card-actions">
-            <a class="primary-btn" href="${escapeAttr(shareUrl)}" target="_blank" rel="noopener">Open exam</a>
-            <button class="secondary-btn" type="button" data-copy="${escapeAttr(shareUrl)}">Copy student link</button>
-            <a class="secondary-btn" href="${escapeAttr(resultsUrl)}">Results</a>
-          </div>
-        </article>
-      `;
-    }).join("");
+    const groups = [
+      { title: "B2 First", exams: b2Papers },
+      { title: b2Papers.length || practice.length ? "Other exams" : "", exams: other },
+      { title: "Practice", exams: practice }
+    ];
+
+    examGrid.innerHTML = groups.filter(group => group.exams.length).map(group => `
+      <section class="assessment-group">
+        ${group.title ? `<h3 class="assessment-group-title">${group.title}</h3>` : ""}
+        ${group.exams.map(exam => renderExamRow(exam, group.title === "B2 First")).join("")}
+      </section>
+    `).join("");
 
     document.querySelectorAll("[data-copy]").forEach((button) => {
       button.addEventListener("click", async () => {
@@ -226,6 +205,29 @@
         }
       });
     });
+  }
+
+  function renderExamRow(exam, isB2First) {
+    const shareUrl = resolveExamUrl(exam);
+    const resultsUrl = `results.html?examId=${encodeURIComponent(exam.examId || "")}`;
+    const title = isB2First ? (exam.skill || exam.title) : exam.title;
+    const description = isB2First ? "" : exam.description;
+    const questionCount = isB2First && exam.skill === "Writing" ? "2 writing tasks" : exam.totalQuestions && `${Number(exam.totalQuestions)} questions`;
+    const counts = [questionCount, exam.maxScore && `${Number(exam.maxScore)} points`].filter(Boolean);
+    return `
+      <article class="assessment-row">
+        <div>
+          <h4>${escapeHtml(title || "Exam")}</h4>
+          ${description ? `<p class="assessment-description">${escapeHtml(description)}</p>` : ""}
+          ${counts.length ? `<p class="assessment-meta">${counts.join(" · ")}</p>` : ""}
+        </div>
+        <div class="assessment-actions">
+          <a class="primary-btn" href="${escapeAttr(shareUrl)}" target="_blank" rel="noopener">Open exam</a>
+          <button class="secondary-btn" type="button" data-copy="${escapeAttr(shareUrl)}">Copy link</button>
+          <a class="secondary-btn" href="${escapeAttr(resultsUrl)}">Results</a>
+        </div>
+      </article>
+    `;
   }
 
   function resolveExamUrl(exam) {
@@ -267,19 +269,6 @@
 
   /* ----------------------------------------------
   RENDER LOADING CARDS
-  ---------------------------------------------- */
-  function renderLoadingCards() {
-    return Array.from({ length: 2 }, () => `
-      <article class="exam-card">
-        <span class="tag">Loading</span>
-        <h2>Loading exam...</h2>
-        <p class="muted">Checking Brighton Database.</p>
-      </article>
-    `).join("");
-  }
-
-  /* ----------------------------------------------
-  UTILITIES
   ---------------------------------------------- */
   function normalizeLevel(value) {
     return String(value || "").trim().toUpperCase().replace(/\s+/g, "");

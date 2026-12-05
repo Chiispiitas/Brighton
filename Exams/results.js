@@ -254,6 +254,9 @@
     examSelect?.addEventListener("change", () => syncUrlFromControls({ replace: true, keepOpen: true }));
     studentInput?.addEventListener("input", scheduleStudentFilterUpdate);
     loadBtn?.addEventListener("click", () => loadResults({ updateUrl: true, view: "submissions" }));
+    classIdInput?.addEventListener("keydown", event => {
+      if (event.key === "Enter") loadBtn?.click();
+    });
     clearBtn?.addEventListener("click", clearFilters);
     exportBtn?.addEventListener("click", exportCsv);
     shareLinkBtn?.addEventListener("click", copyShareLink);
@@ -313,7 +316,8 @@
       return;
     }
 
-    if (status) status.textContent = "Loading results...";
+    updateResultActions(false);
+    if (status) status.textContent = "Loading results…";
     if (resultsBody) resultsBody.innerHTML = `<tr><td colspan="8">Loading...</td></tr>`;
 
     try {
@@ -332,17 +336,14 @@
       await loadProgress();
       startProgressTimer();
       const visibleRows = getFilteredRows();
-      const visibleCount = visibleRows.length;
-      const locallyGraded = visibleRows.filter(row => row._gradedLocally).length;
-      const selectedExam = getSelectedExamId();
-      const scopeText = selectedExam ? ` for the selected exam (${rows.length} total class submission(s) checked)` : "";
-      if (status) status.textContent = `${visibleCount} submission(s) loaded for ${classId}${scopeText}.${getStudentFilter() ? ` Student filter applied.` : ""}${locallyGraded ? ` ${locallyGraded} row(s) graded locally from the answer key.` : ""}`;
+      const count = visibleRows.length;
+      if (status) status.textContent = `${count} submission${count === 1 ? "" : "s"} · ${classId}`;
       renderRows();
       updateSummary(data.summary);
       scrollToRequestedScreen(queryState.view);
       openRequestedModal();
     } catch (error) {
-      if (status) status.textContent = `Could not load results: ${error.message}`;
+      if (status) status.textContent = "Could not load exam results. Try again.";
       rows = [];
       progressRows = [];
       stopProgressTimer();
@@ -580,10 +581,10 @@
       renderProgressRows();
       refreshOpenProgressDetails();
       const visibleProgressCount = getFilteredProgressRows().length;
-      if (progressStatus) progressStatus.textContent = `${visibleProgressCount}${getStudentFilter() ? `/${progressRows.length}` : ""} student(s) monitored. Auto-refresh every ${Math.round(progressRefreshMs / 1000)} seconds.`;
+      if (progressStatus) progressStatus.textContent = `${visibleProgressCount} student${visibleProgressCount === 1 ? "" : "s"} · Updates automatically`;
       if (progressUpdatedAt) progressUpdatedAt.textContent = `Updated ${new Date().toLocaleTimeString()}`;
     } catch (error) {
-      if (progressStatus) progressStatus.textContent = `Could not load live progress: ${error.message}`;
+      if (progressStatus) progressStatus.textContent = "Could not load live progress. It will retry automatically.";
     }
   }
 
@@ -617,6 +618,7 @@
 
   function renderProgressRows() {
     if (!progressBody) return;
+    updateResultActions(getFilteredRows().length > 0);
     const visibleRows = getFilteredProgressRows();
     if (!visibleRows.length) {
       const message = progressRows.length && getStudentFilter() ? "No live progress matches this student filter." : "No live progress found for this class yet.";
@@ -630,7 +632,7 @@
       const answered = row.answeredCount !== undefined && row.totalQuestions ? `${row.answeredCount}/${row.totalQuestions}` : `${percent}%`;
       return `
         <tr>
-          <td><strong>${escapeHtml(row.studentName || "—")}</strong><br><span class="muted tiny-text">${escapeHtml(row.classId || "")}</span></td>
+          <td><strong>${escapeHtml(row.studentName || "—")}</strong><span class="result-row-context">${escapeHtml(row.examTitle || row.examId || "—")}</span><span class="live-class-context">${escapeHtml(row.classId || "")}</span></td>
           <td>${escapeHtml(row.examTitle || row.examId || "—")}</td>
           <td><span class="live-status ${liveStatus.className}">${liveStatus.label}</span></td>
           <td>
@@ -695,11 +697,11 @@
       const partsCell = writing ? formatWritingMini(row) : mixed ? formatMixedMini(row, partScores) : formatParts(partScores);
       return `
         <tr class="${isHighlightedRow(row) ? "url-row-highlight" : ""}">
-          <td><strong>${escapeHtml(row.studentName || "—")}</strong></td>
+          <td><strong>${escapeHtml(row.studentName || "—")}</strong><span class="result-row-context">${escapeHtml(row.examTitle || row.examId || "—")}</span></td>
           <td>${escapeHtml(row.classId || "—")}</td>
           <td>${escapeHtml(row.examTitle || row.examId || "—")}</td>
           <td>${escapeHtml(row.submittedAtLocal || formatDate(row.submittedAt))}</td>
-          <td>${scoreCell}</td>
+          <td>${scoreCell}<span class="result-row-context">${percentCell === "—" ? "" : percentCell}</span></td>
           <td>${percentCell}</td>
           <td><div class="parts-mini">${partsCell}</div></td>
           <td><button class="secondary-btn" data-details="${index}">Details</button></td>
@@ -712,8 +714,22 @@
     });
   }
 
+  function updateResultActions(hasResults) {
+    const summary = document.querySelector(".summary-grid");
+    const actions = document.querySelector("#resultActions");
+    if (summary) summary.hidden = !hasResults;
+    if (actions) {
+      const hasLive = getFilteredProgressRows().length > 0;
+      actions.hidden = !hasResults && !hasLive;
+      actions.querySelector("summary").textContent = hasResults ? "Export and share" : "Share";
+      for (const button of actions.querySelectorAll("#exportBtn, #downloadPngBtn")) button.hidden = !hasResults;
+      if (actions.hidden) actions.open = false;
+    }
+  }
+
   function updateSummary() {
     const visibleRows = getFilteredRows();
+    updateResultActions(visibleRows.length > 0);
     const percentages = visibleRows.filter(row => typeof row.percentage === "number").map(row => row.percentage);
     const average = percentages.length ? Math.round(percentages.reduce((a,b)=>a+b,0)/percentages.length) : null;
     setText("#summaryTotal", visibleRows.length);
@@ -1571,7 +1587,7 @@
     renderProgressRows();
     renderRows();
     updateSummary();
-    if (status) status.textContent = "Enter a class ID and load results.";
+    if (status) status.textContent = "Enter a class code to see results.";
     if (progressStatus) progressStatus.textContent = "Load a class to supervise exams in progress.";
     if (progressUpdatedAt) progressUpdatedAt.textContent = "Not updated yet";
     history.pushState({}, "", location.pathname);

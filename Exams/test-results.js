@@ -34,6 +34,9 @@
     fillTestSelect();
     applyQueryParams();
     loadBtn.addEventListener("click", loadResults);
+    classIdInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") loadResults();
+    });
     clearBtn.addEventListener("click", clearFilters);
     exportBtn.addEventListener("click", exportCsv);
     studentInput.addEventListener("input", renderRows);
@@ -44,9 +47,24 @@
   }
 
   function fillTestSelect() {
-    testSelect.innerHTML = `<option value="">All tests</option>` + tests.map((test) =>
-      `<option value="${escapeAttr(test.testId)}">${escapeHtml(test.title || test.testId)}</option>`
-    ).join("");
+    const levels = new Map();
+    for (const test of tests) {
+      if (!levels.has(test.level)) levels.set(test.level, []);
+      levels.get(test.level).push(test);
+    }
+    const parentId = test => test.parentTestId || test.testId.replace(/-variation-\d+$/, "");
+    testSelect.innerHTML = '<option value="">All tests</option>' + [...levels.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([level, group]) => {
+        group.sort((a, b) => parentId(a).localeCompare(parentId(b), undefined, { numeric: true }) ||
+          a.testId.localeCompare(b.testId, undefined, { numeric: true }));
+        const options = group.map(test => {
+          const rawTitle = test.title || test.testId;
+          const title = test.variationLabel ? rawTitle.replace(/Variation (?:\d+|[A-Z])$/, test.variationLabel) : rawTitle;
+          return `<option value="${escapeAttr(test.testId)}">${escapeHtml(title)}</option>`;
+        });
+        return `<optgroup label="${escapeAttr(level)}">${options.join("")}</optgroup>`;
+      }).join("");
   }
 
   function applyQueryParams() {
@@ -84,12 +102,13 @@
     }
 
     if (!apiBase || apiBase.includes("YOUR-WIX")) {
-      setConnectionError("Wix endpoint is not configured in config.js.");
+      setConnectionError();
       return;
     }
 
     status.textContent = "Loading test results...";
-    resultsBody.innerHTML = `<tr><td colspan="9">Loading...</td></tr>`;
+    updateResultActions(false);
+    resultsBody.innerHTML = `<tr><td colspan="9">Loading…</td></tr>`;
     connectionStatus.textContent = "Connecting...";
 
     try {
@@ -104,16 +123,14 @@
       const rawRows = Array.isArray(data.items) ? data.items : [];
       rows = await applyLocalGrading(rawRows);
 
-      const gradedCount = rows.filter((row) => row._gradedLocally).length;
-      const missingKeyCount = rows.filter((row) => row._gradingError).length;
       connectionStatus.textContent = "Connected";
-      status.textContent = `${rows.length} test submission${rows.length === 1 ? "" : "s"} loaded for ${classId}. ${gradedCount} graded from answer key${gradedCount === 1 ? "" : "s"}.${missingKeyCount ? ` ${missingKeyCount} could not be graded because its answer key was unavailable.` : ""}`;
+      status.textContent = `${rows.length} submission${rows.length === 1 ? "" : "s"} · ${classId}`;
 
       renderRows();
       updateSummary();
-    } catch (error) {
+    } catch {
       rows = [];
-      setConnectionError(error.message || String(error));
+      setConnectionError();
     }
   }
 
@@ -186,9 +203,9 @@
     return [];
   }
 
-  function setConnectionError(message) {
+  function setConnectionError() {
     connectionStatus.textContent = "Connection failed";
-    status.textContent = `Could not load Tests results. ${message}`;
+    status.textContent = "Could not load test results. Try again.";
     resultsBody.innerHTML = `<tr><td colspan="9">No results available.</td></tr>`;
     updateSummary();
   }
@@ -220,11 +237,11 @@
 
       return `
         <tr>
-          <td><strong>${escapeHtml(row.studentName || "—")}</strong></td>
+          <td><strong>${escapeHtml(row.studentName || "—")}</strong><span class="result-row-context">${escapeHtml(row.testTitle || row.testId || "—")}</span></td>
           <td>${escapeHtml(row.classId || "—")}</td>
           <td>${escapeHtml(row.testTitle || row.testId || "—")}</td>
           <td>${escapeHtml(formatDate(row.submittedAt || row._createdDate))}</td>
-          <td>${scoreHtml}</td>
+          <td>${scoreHtml}<span class="result-row-context">${percentage === null || row._gradingError ? "" : `${Math.round(percentage)}%`}</span></td>
           <td>${percentage === null || row._gradingError ? "—" : `${Math.round(percentage)}%`}</td>
           <td>${pages}</td>
           <td>${formatDuration(row.timeSpentSeconds)}</td>
@@ -248,8 +265,19 @@
     return "—";
   }
 
+  function updateResultActions(hasResults) {
+    const summary = document.querySelector(".summary-grid");
+    const actions = document.querySelector("#resultActions");
+    if (summary) summary.hidden = !hasResults;
+    if (actions) {
+      actions.hidden = !hasResults;
+      if (!hasResults) actions.open = false;
+    }
+  }
+
   function updateSummary() {
     const visible = getVisibleRows();
+    updateResultActions(visible.length > 0);
     const percentages = visible
       .filter((row) => !row._gradingError)
       .map((row) => numberOrNull(row.percentage))
@@ -335,7 +363,7 @@
     testSelect.value = "";
     studentInput.value = "";
     rows = [];
-    status.textContent = "Enter a class ID and load results.";
+    status.textContent = "Enter a class code to see results.";
     connectionStatus.textContent = "Brighton Database";
     resultsBody.innerHTML = `<tr><td colspan="9">No test results loaded yet.</td></tr>`;
     syncQueryParams();
