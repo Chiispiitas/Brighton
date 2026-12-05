@@ -32,6 +32,7 @@
   const closeModalBtn = document.querySelector("#closeModalBtn");
 
   let rows = [];
+  let loadedClass = "";
   let progressRows = [];
   let examCatalog = [];
   let progressTimer = null;
@@ -251,9 +252,12 @@
 
   function bindEvents() {
     classIdInput?.addEventListener("blur", () => { normalizeClassInput(); syncUrlFromControls({ replace: true, keepOpen: true }); });
-    examSelect?.addEventListener("change", () => syncUrlFromControls({ replace: true, keepOpen: true }));
+    examSelect?.addEventListener("change", scheduleStudentFilterUpdate);
     studentInput?.addEventListener("input", scheduleStudentFilterUpdate);
-    loadBtn?.addEventListener("click", () => loadResults({ updateUrl: true, view: "submissions" }));
+    document.querySelector("#resultsFilters")?.addEventListener("submit", event => {
+      event.preventDefault();
+      loadResults({ updateUrl: true, view: "submissions" });
+    });
     clearBtn?.addEventListener("click", clearFilters);
     exportBtn?.addEventListener("click", exportCsv);
     shareLinkBtn?.addEventListener("click", copyShareLink);
@@ -303,6 +307,7 @@
       return;
     }
     if (!apiBase || apiBase.includes("YOUR-WIX")) {
+      loadedClass = "";
       if (status) status.textContent = "Could not load results. Check your connection and try again.";
       rows = [];
       progressRows = [];
@@ -331,17 +336,13 @@
       await loadWritingSuggestions();
       await loadProgress();
       startProgressTimer();
-      const visibleRows = getFilteredRows();
-      const visibleCount = visibleRows.length;
-      const locallyGraded = visibleRows.filter(row => row._gradedLocally).length;
-      const selectedExam = getSelectedExamId();
-      const scopeText = selectedExam ? ` for the selected exam (${rows.length} total class submission(s) checked)` : "";
-      if (status) status.textContent = `${visibleCount} submission(s) loaded for ${classId}${scopeText}.${getStudentFilter() ? ` Student filter applied.` : ""}${locallyGraded ? ` ${locallyGraded} row(s) graded locally from the answer key.` : ""}`;
+      loadedClass = classId;
       renderRows();
       updateSummary(data.summary);
       scrollToRequestedScreen(queryState.view);
       openRequestedModal();
     } catch (error) {
+      loadedClass = "";
       if (status) status.textContent = "Could not load results. Please try again.";
       rows = [];
       progressRows = [];
@@ -579,8 +580,7 @@
       progressRows = filterVisibleProgressRows((data.items || []).map(normalizeSubmissionIdentity));
       renderProgressRows();
       refreshOpenProgressDetails();
-      const visibleProgressCount = getFilteredProgressRows().length;
-      if (progressStatus) progressStatus.textContent = `${visibleProgressCount}${getStudentFilter() ? `/${progressRows.length}` : ""} student(s) monitored. Auto-refresh every ${Math.round(progressRefreshMs / 1000)} seconds.`;
+      if (progressStatus) progressStatus.textContent = "";
       if (progressUpdatedAt) progressUpdatedAt.textContent = `Updated ${new Date().toLocaleTimeString()}`;
     } catch (error) {
       if (progressStatus) progressStatus.textContent = "Could not load live progress. Please try again.";
@@ -620,7 +620,7 @@
     const visibleRows = getFilteredProgressRows();
     if (!visibleRows.length) {
       const message = progressRows.length && getStudentFilter() ? "No live progress matches this student filter." : "No live progress found for this class yet.";
-      progressBody.innerHTML = `<tr><td colspan="8">${escapeHtml(message)}</td></tr>`;
+      progressBody.innerHTML = `<tr role="row"><td colspan="8">${escapeHtml(message)}</td></tr>`;
       return;
     }
 
@@ -629,18 +629,18 @@
       const percent = clamp(Number(row.progressPercent) || 0, 0, 100);
       const answered = row.answeredCount !== undefined && row.totalQuestions ? `${row.answeredCount}/${row.totalQuestions}` : `${percent}%`;
       return `
-        <tr>
-          <td><strong>${escapeHtml(row.studentName || "—")}</strong><br><span class="muted tiny-text">${escapeHtml(row.classId || "")}</span></td>
-          <td>${escapeHtml(row.examTitle || row.examId || "—")}</td>
-          <td><span class="live-status ${liveStatus.className}">${liveStatus.label}</span></td>
-          <td>
+        <tr role="row">
+          <td role="cell"><strong>${escapeHtml(row.studentName || "—")}</strong><br><span class="muted tiny-text">${escapeHtml(row.classId || "")}</span></td>
+          <td role="cell">${escapeHtml(row.examTitle || row.examId || "—")}</td>
+          <td role="cell" data-column="Status"><span class="live-status ${liveStatus.className}">${liveStatus.label}</span></td>
+          <td role="cell" data-column="Progress">
             <div class="live-progress-line"><span style="width:${percent}%"></span></div>
             <span class="tiny-text">${escapeHtml(answered)}</span>
           </td>
-          <td>${formatCurrent(row)}</td>
-          <td>${escapeHtml(formatDate(row.lastSeenAt || row.submittedAt))}</td>
-          <td>${formatSeconds(row.timeSpentSeconds)}</td>
-          <td><button class="secondary-btn" data-progress-details="${index}" type="button">Preview</button></td>
+          <td role="cell" data-column="Current">${formatCurrent(row)}</td>
+          <td role="cell" data-column="Last update">${escapeHtml(formatDate(row.lastSeenAt || row.submittedAt))}</td>
+          <td role="cell" data-column="Time">${formatSeconds(row.timeSpentSeconds)}</td>
+          <td role="cell"><button class="secondary-btn" data-progress-details="${index}" type="button">Preview</button></td>
         </tr>
       `;
     }).join("");
@@ -678,9 +678,10 @@
   function renderRows() {
     if (!resultsBody) return;
     const visibleRows = getFilteredRows();
+    if (status && loadedClass) status.textContent = `${visibleRows.length} submission${visibleRows.length === 1 ? "" : "s"} · ${loadedClass}`;
     if (!visibleRows.length) {
       const message = rows.length && getStudentFilter() ? "No submissions match this student filter." : "No submissions found.";
-      resultsBody.innerHTML = `<tr><td colspan="8">${escapeHtml(message)}</td></tr>`;
+      resultsBody.innerHTML = `<tr role="row"><td colspan="8">${escapeHtml(message)}</td></tr>`;
       return;
     }
 
@@ -694,15 +695,15 @@
       const percentCell = Writing?.profileFor(row) && !row.writingAiJson ? "—" : (typeof row.percentage === "number" ? `${row.percentage}%` : "—");
       const partsCell = writing ? formatWritingMini(row) : mixed ? formatMixedMini(row, partScores) : formatParts(partScores);
       return `
-        <tr class="${isHighlightedRow(row) ? "url-row-highlight" : ""}">
-          <td><strong>${escapeHtml(row.studentName || "—")}</strong></td>
-          <td>${escapeHtml(row.classId || "—")}</td>
-          <td>${escapeHtml(row.examTitle || row.examId || "—")}</td>
-          <td>${escapeHtml(row.submittedAtLocal || formatDate(row.submittedAt))}</td>
-          <td>${scoreCell}</td>
-          <td>${percentCell}</td>
-          <td><div class="parts-mini">${partsCell}</div></td>
-          <td><button class="secondary-btn" data-details="${index}">Details</button></td>
+        <tr role="row" class="${isHighlightedRow(row) ? "url-row-highlight" : ""}">
+          <td role="cell"><strong>${escapeHtml(row.studentName || "—")}</strong></td>
+          <td role="cell" data-column="Class">${escapeHtml(row.classId || "—")}</td>
+          <td role="cell">${escapeHtml(row.examTitle || row.examId || "—")}</td>
+          <td role="cell" data-column="Submitted">${escapeHtml(row.submittedAtLocal || formatDate(row.submittedAt))}</td>
+          <td role="cell" data-column="Score">${scoreCell}</td>
+          <td role="cell" data-column="Percent">${percentCell}</td>
+          <td role="cell" data-column="Parts"><div class="parts-mini">${partsCell}</div></td>
+          <td role="cell"><button class="secondary-btn" data-details="${index}">Details</button></td>
         </tr>
       `;
     }).join("");
@@ -892,7 +893,6 @@
         }
       }
     }
-    if (status && candidates.length) status.textContent = `Loading AI writing suggestions for ${candidates.length} submission(s)...`;
     await Promise.all([worker(), worker()]);
   }
 
@@ -1561,6 +1561,7 @@
   }
 
   function clearFilters() {
+    loadedClass = "";
     if (classIdInput) classIdInput.value = "";
     if (examSelect) examSelect.value = "";
     if (studentInput) studentInput.value = "";

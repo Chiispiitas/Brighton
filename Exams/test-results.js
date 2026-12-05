@@ -26,13 +26,17 @@
 
   const answerKeyCache = new Map();
   let rows = [];
+  let loadedClass = "";
 
   init();
 
   function init() {
     fillTestSelect();
     applyQueryParams();
-    loadBtn.addEventListener("click", loadResults);
+    document.querySelector("#resultsFilters")?.addEventListener("submit", event => {
+      event.preventDefault();
+      loadResults();
+    });
     clearBtn.addEventListener("click", clearFilters);
     exportBtn.addEventListener("click", exportCsv);
     studentInput.addEventListener("input", renderRows);
@@ -102,9 +106,7 @@
       const rawRows = Array.isArray(data.items) ? data.items : [];
       rows = await applyLocalGrading(rawRows);
 
-      const gradedCount = rows.filter((row) => row._gradedLocally).length;
-      const missingKeyCount = rows.filter((row) => row._gradingError).length;
-      status.textContent = `${rows.length} test submission${rows.length === 1 ? "" : "s"} loaded for ${classId}. ${gradedCount} graded from answer key${gradedCount === 1 ? "" : "s"}.${missingKeyCount ? ` ${missingKeyCount} could not be graded because its answer key was unavailable.` : ""}`;
+      loadedClass = classId;
 
       renderRows();
       updateSummary();
@@ -184,6 +186,7 @@
   }
 
   function setConnectionError() {
+    loadedClass = "";
     status.textContent = "Could not load results. Please try again.";
     resultsBody.innerHTML = `<tr><td colspan="9">No results available.</td></tr>`;
     updateSummary();
@@ -198,9 +201,10 @@
   function renderRows() {
     syncQueryParams();
     const visible = getVisibleRows();
+    if (loadedClass) status.textContent = `${visible.length} submission${visible.length === 1 ? "" : "s"} · ${loadedClass}`;
 
     if (!visible.length) {
-      resultsBody.innerHTML = `<tr><td colspan="9">No matching test submissions.</td></tr>`;
+      resultsBody.innerHTML = `<tr role="row"><td colspan="9">No matching test submissions.</td></tr>`;
       updateSummary();
       return;
     }
@@ -215,16 +219,16 @@
         : `<span class="score-pill">${score === null ? "—" : `${score}/${maxScore ?? "—"}`}</span>`;
 
       return `
-        <tr>
-          <td><strong>${escapeHtml(row.studentName || "—")}</strong></td>
-          <td>${escapeHtml(row.classId || "—")}</td>
-          <td>${escapeHtml(row.testTitle || row.testId || "—")}</td>
-          <td>${escapeHtml(formatDate(row.submittedAt || row._createdDate))}</td>
-          <td>${scoreHtml}</td>
-          <td>${percentage === null || row._gradingError ? "—" : `${Math.round(percentage)}%`}</td>
-          <td>${pages}</td>
-          <td>${formatDuration(row.timeSpentSeconds)}</td>
-          <td><button class="secondary-btn small" type="button" data-row-index="${rows.indexOf(row)}">Details</button></td>
+        <tr role="row">
+          <td role="cell"><strong>${escapeHtml(row.studentName || "—")}</strong></td>
+          <td role="cell" data-column="Class">${escapeHtml(row.classId || "—")}</td>
+          <td role="cell">${escapeHtml(row.testTitle || row.testId || "—")}</td>
+          <td role="cell" data-column="Submitted">${escapeHtml(formatDate(row.submittedAt || row._createdDate))}</td>
+          <td role="cell" data-column="Score">${scoreHtml}</td>
+          <td role="cell" data-column="Percent">${percentage === null || row._gradingError ? "—" : `${Math.round(percentage)}%`}</td>
+          <td role="cell" data-column="Pages">${pages}</td>
+          <td role="cell" data-column="Time">${formatDuration(row.timeSpentSeconds)}</td>
+          <td role="cell"><button class="secondary-btn small" type="button" data-row-index="${rows.indexOf(row)}">Details</button></td>
         </tr>
       `;
     }).join("");
@@ -327,6 +331,7 @@
   }
 
   function clearFilters() {
+    loadedClass = "";
     classIdInput.value = "";
     testSelect.value = "";
     studentInput.value = "";
