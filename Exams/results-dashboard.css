@@ -18,16 +18,27 @@
 .results-dashboard .results-actions button { width: auto; min-height: 44px; }
 .results-dashboard .results-actions button { padding: 9px 14px; }
 
-.results-jump {
-  display: flex;
-  gap: 18px;
-  margin: 0 0 14px;
+.results-tabs {
+  display: inline-flex;
+  gap: 4px;
+  max-width: 100%;
+  padding: 4px;
+  margin-bottom: 12px;
+  border-radius: 15px;
+  background: var(--cream);
 }
-.results-jump a {
+.results-tabs button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
   color: #075f5f;
-  font-weight: 700;
-  text-underline-offset: 3px;
+  font-weight: 800;
 }
+.results-tabs button[aria-selected="true"] { background: var(--teal-soft); }
+.results-tabs button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.results-dashboard [role="tabpanel"][hidden] { display: none; }
 
 .results-dashboard .results-card { margin-bottom: 14px; scroll-margin-top: 170px; }
 .results-dashboard .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }

@@ -247,6 +247,8 @@
     }
   };
 
+  const tabs = [...document.querySelectorAll("[data-results-tab]")];
+
   bindEvents();
   init();
 
@@ -256,7 +258,7 @@
     studentInput?.addEventListener("input", scheduleStudentFilterUpdate);
     document.querySelector("#resultsFilters")?.addEventListener("submit", event => {
       event.preventDefault();
-      loadResults({ updateUrl: true, view: "submissions" });
+      loadResults({ updateUrl: true });
     });
     clearBtn?.addEventListener("click", clearFilters);
     exportBtn?.addEventListener("click", exportCsv);
@@ -264,6 +266,22 @@
     closeModalBtn?.addEventListener("click", closeModal);
     modal?.addEventListener("click", event => { if (event.target === modal) closeModal(); });
     window.addEventListener("popstate", handlePopState);
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => activateResultsTab(tab));
+      tab.addEventListener("keydown", event => {
+        const targets = {
+          ArrowLeft: tabs[(index + tabs.length - 1) % tabs.length],
+          ArrowRight: tabs[(index + 1) % tabs.length],
+          Home: tabs[0],
+          End: tabs.at(-1)
+        };
+        const target = targets[event.key];
+        if (!target) return;
+        event.preventDefault();
+        activateResultsTab(target);
+        target.focus();
+      });
+    });
   }
 
   async function init() {
@@ -272,7 +290,6 @@
     await loadExams();
     applyQueryStateToControls(queryState);
     if (queryState.classId && queryState.autoLoad) await loadResults({ updateUrl: false, fromQuery: true });
-    else scrollToRequestedScreen(queryState.view);
   }
 
   async function loadExams() {
@@ -300,7 +317,7 @@
 
   async function loadResults(options = {}) {
     const classId = normalizeClassInput();
-    if (options.updateUrl !== false) syncUrlFromControls({ replace: false, view: options.view || "submissions" });
+    if (options.updateUrl !== false) syncUrlFromControls({ replace: false, view: options.view });
     if (!classId) {
       showToast("Enter a class ID first");
       classIdInput?.focus();
@@ -339,7 +356,6 @@
       loadedClass = classId;
       renderRows();
       updateSummary(data.summary);
-      scrollToRequestedScreen(queryState.view);
       openRequestedModal();
     } catch (error) {
       loadedClass = "";
@@ -1577,6 +1593,7 @@
     if (progressUpdatedAt) progressUpdatedAt.textContent = "Not updated yet";
     history.pushState({}, "", location.pathname);
     queryState = readQueryState();
+    renderResultsTab(queryState.view);
   }
 
   function exportCsv() {
@@ -1616,7 +1633,7 @@
       classId: params.get("classId") || "",
       examId: params.get("examId") || "",
       student: params.get("student") || "",
-      view: params.get("view") || "",
+      view: params.get("view") || (location.hash === "#live-progress" || params.get("open") === "progress" ? "live" : "submissions"),
       open: params.get("open") || "",
       rowKey: params.get("row") || "",
       autoLoad: params.get("load") === "1" || Boolean(params.get("classId"))
@@ -1624,6 +1641,7 @@
   }
 
   function applyQueryStateToControls(state) {
+    renderResultsTab(state.view);
     if (classIdInput && state.classId) classIdInput.value = state.classId;
     if (examSelect && state.examId) examSelect.value = state.examId;
     if (studentInput && state.student) studentInput.value = state.student;
@@ -1638,8 +1656,8 @@
     if (examId) params.set("examId", examId);
     if (student) params.set("student", student);
     if (classId) params.set("load", "1");
-    if (options.view) params.set("view", options.view);
-    else if (queryState.view && options.keepOpen) params.set("view", queryState.view);
+    const view = options.view || queryState.view;
+    if (view === "live") params.set("view", view);
     if (options.open && options.row && !options.clearOpen) {
       params.set("open", options.open);
       params.set("row", rowKey(options.row));
@@ -1651,6 +1669,7 @@
     if (options.replace) history.replaceState({}, "", url);
     else history.pushState({}, "", url);
     queryState = readQueryState();
+    renderResultsTab(queryState.view);
   }
 
   function handlePopState() {
@@ -1678,8 +1697,17 @@
     if (row) openDetails(row, { fromQuery: true });
   }
 
-  function scrollToRequestedScreen(view) {
-    if (view === "live") document.querySelector(".progress-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  function activateResultsTab(tab) {
+    syncUrlFromControls({ replace: true, view: tab.dataset.resultsTab, clearOpen: true });
+  }
+
+  function renderResultsTab(view) {
+    tabs.forEach(tab => {
+      const selected = tab.dataset.resultsTab === (view === "live" ? "live" : "submissions");
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+    });
   }
 
   function closeModal() {
