@@ -30,6 +30,8 @@
   font-size: clamp(14px, 1.7vw, 17px);
 }
 
+.exam-catalog-status:empty { display: none; }
+
 .exam-catalog-status {
   display: inline-flex;
   align-items: center;
