@@ -95,11 +95,52 @@
   letter-spacing: -.025em;
 }
 .assessment-directory span { color: #424e52; }
-.assessment-area-home .portal-header h1 { font-size: clamp(1.6rem, 4.1vw, 3rem); }
-.assessment-area-home .assessment-directory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.assessment-portal.assessment-area-home {
+  background: var(--cream);
+}
+.assessment-area-home .assessment-home-list {
+  max-width: 1050px;
+  padding-block: clamp(1rem, 5vw, 3rem);
+}
+.assessment-cover {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(.5rem, 3vw, 2rem);
+  padding: clamp(1.1rem, 5vw, 3.15rem);
+  margin-bottom: clamp(.75rem, 2.5vw, 1.4rem);
+  border-radius: 18px;
+  background: var(--yellow-soft);
+}
+.assessment-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: url("assets/bg.png") center / 100% 100% no-repeat;
+  opacity: .35;
+}
+.assessment-cover-title img { display: block; width: min(100%, 220px); height: auto; }
+.assessment-cover h1 {
+  margin-top: clamp(.7rem, 2vw, 1.25rem);
+  font-size: clamp(2.3rem, 7vw, 5.25rem);
+  line-height: .99;
+  letter-spacing: -.04em;
+}
+.assessment-mascot {
+  width: clamp(78px, 18vw, 230px);
+  aspect-ratio: 230 / 310;
+  /* Frame the mascot from Brighton's existing share artwork. */
+  background: url("assets/og-whatsapp.jpg") 49.5% 26.5% / 522% auto no-repeat;
+  mix-blend-mode: multiply;
+}
+.assessment-area-home .assessment-directory { grid-template-columns: 1.15fr 1fr; }
 .assessment-area-home .assessment-directory a {
-  min-height: 176px;
-  align-content: start;
+  min-height: 165px;
+  align-content: center;
   background: var(--yellow);
 }
 .assessment-area-home .assessment-directory a:hover { background: #f5b75a; }
@@ -121,13 +162,13 @@
 }
 .assessment-level-grid button {
   text-align: start;
-  padding: .8rem;
+  padding: 1.05rem .95rem;
   background: var(--yellow-soft);
   border: 1px solid #ecd6af;
   border-radius: 14px;
   color: var(--ink);
   min-width: 0;
-  min-height: 70px;
+  min-height: 100px;
 }
 .assessment-level-grid button:nth-child(even) {
   background: var(--teal-soft);
@@ -166,10 +207,11 @@
 .assessment-group-title {
   color: #155e5b;
   margin: 0;
-  padding: .8rem 1rem;
+  padding: .9rem 1rem;
   background: var(--teal-soft);
-  font-size: 1.15rem;
+  font-size: clamp(1.2rem, 2.5vw, 1.5rem);
 }
+.assessment-group:nth-child(even) > .assessment-group-title { background: var(--yellow-soft); color: #644014; }
 .assessment-group:first-child > .assessment-group-title { border-radius: 15px 15px 0 0; }
 .assessment-row {
   display: grid;
@@ -184,7 +226,7 @@
 .assessment-row:focus-within { background: #fffdf7; border-radius: inherit; }
 .assessment-row :is(h3, h4) {
   margin: 0;
-  font-size: 1rem;
+  font-size: clamp(1.04rem, 2vw, 1.15rem);
   line-height: 1.35;
   letter-spacing: -.015em;
 }
@@ -211,6 +253,7 @@
   background: transparent;
 }
 .unit-test-variation .secondary-btn:hover { background: var(--teal-soft); }
+.unit-test-variation a.secondary-btn { background: var(--teal-soft); }
 .unit-test-variation a { text-decoration: underline; text-underline-offset: .2em; }
 .assessment-empty { color: #4f5c6a; margin: 0; padding: 1rem; }
 
@@ -305,6 +348,7 @@
 @media (max-width: 780px) {
   .assessment-level-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .assessment-area-home .assessment-directory { grid-template-columns: minmax(0, 1fr); }
+  .assessment-cover::before { opacity: .22; }
   .assessment-row { grid-template-columns: minmax(0, 1fr); gap: .45rem; }
   .assessment-results .filter-card { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .assessment-results .filter-card label:nth-child(2) { grid-column: 2; }
@@ -344,5 +388,8 @@
   .assessment-results .results-table .secondary-btn { padding-inline: .5rem; }
   .assessment-actions { gap: .3rem; }
   .assessment-row { padding-inline: .65rem; }
-  .assessment-area-home .assessment-directory a { min-height: 120px; }
+  .assessment-area-home .assessment-directory a { min-height: 105px; }
+  .assessment-level-grid button { min-height: 88px; padding: .75rem; }
+  .assessment-cover-title img { width: 130px; }
+  .assessment-cover h1 { font-size: clamp(1.7rem, 8.6vw, 2.3rem); }
 }
