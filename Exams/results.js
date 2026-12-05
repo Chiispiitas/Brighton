@@ -280,7 +280,7 @@
       fillExamSelect(data.exams || []);
     } catch {
       fillExamSelect(config.FALLBACK_EXAMS || []);
-      if (status) status.textContent = "Failed to connect to Brighton Database. Check internet connection.";
+      if (status) status.textContent = "Could not load results. Check your connection and try again.";
     }
   }
 
@@ -303,7 +303,7 @@
       return;
     }
     if (!apiBase || apiBase.includes("YOUR-WIX")) {
-      if (status) status.textContent = "Failed to connect to Brighton Database. Check internet connection.";
+      if (status) status.textContent = "Could not load results. Check your connection and try again.";
       rows = [];
       progressRows = [];
       stopProgressTimer();
@@ -342,7 +342,7 @@
       scrollToRequestedScreen(queryState.view);
       openRequestedModal();
     } catch (error) {
-      if (status) status.textContent = `Could not load results: ${error.message}`;
+      if (status) status.textContent = "Could not load results. Please try again.";
       rows = [];
       progressRows = [];
       stopProgressTimer();
@@ -583,7 +583,7 @@
       if (progressStatus) progressStatus.textContent = `${visibleProgressCount}${getStudentFilter() ? `/${progressRows.length}` : ""} student(s) monitored. Auto-refresh every ${Math.round(progressRefreshMs / 1000)} seconds.`;
       if (progressUpdatedAt) progressUpdatedAt.textContent = `Updated ${new Date().toLocaleTimeString()}`;
     } catch (error) {
-      if (progressStatus) progressStatus.textContent = `Could not load live progress: ${error.message}`;
+      if (progressStatus) progressStatus.textContent = "Could not load live progress. Please try again.";
     }
   }
 
@@ -1357,7 +1357,7 @@
         answerKey = await getAnswerKey(examId);
         graded = window.BrightonGrading.gradeSubmission(payload, answerKey);
       } catch (error) {
-        gradingError = `Could not load answer key for this exam. Showing submitted answers only. ${error.message || error}`;
+        gradingError = `Could not load answer key for this exam. Showing submitted answers only.`;
       }
     } else {
       gradingError = "Grading tools are not available on this page. Showing submitted answers only.";

@@ -19,7 +19,6 @@
   const exportBtn = document.querySelector("#exportBtn");
   const resultsBody = document.querySelector("#resultsBody");
   const status = document.querySelector("#resultsStatus");
-  const connectionStatus = document.querySelector("#connectionStatus");
   const modal = document.querySelector("#detailsModal");
   const detailsContent = document.querySelector("#detailsContent");
   const closeModalBtn = document.querySelector("#closeModalBtn");
@@ -84,13 +83,12 @@
     }
 
     if (!apiBase || apiBase.includes("YOUR-WIX")) {
-      setConnectionError("Wix endpoint is not configured in config.js.");
+      setConnectionError();
       return;
     }
 
     status.textContent = "Loading test results...";
     resultsBody.innerHTML = `<tr><td colspan="9">Loading...</td></tr>`;
-    connectionStatus.textContent = "Connecting...";
 
     try {
       const url = new URL(`${apiBase}/getTestResults`);
@@ -106,14 +104,13 @@
 
       const gradedCount = rows.filter((row) => row._gradedLocally).length;
       const missingKeyCount = rows.filter((row) => row._gradingError).length;
-      connectionStatus.textContent = "Connected";
       status.textContent = `${rows.length} test submission${rows.length === 1 ? "" : "s"} loaded for ${classId}. ${gradedCount} graded from answer key${gradedCount === 1 ? "" : "s"}.${missingKeyCount ? ` ${missingKeyCount} could not be graded because its answer key was unavailable.` : ""}`;
 
       renderRows();
       updateSummary();
     } catch (error) {
       rows = [];
-      setConnectionError(error.message || String(error));
+      setConnectionError();
     }
   }
 
@@ -186,9 +183,8 @@
     return [];
   }
 
-  function setConnectionError(message) {
-    connectionStatus.textContent = "Connection failed";
-    status.textContent = `Could not load Tests results. ${message}`;
+  function setConnectionError() {
+    status.textContent = "Could not load results. Please try again.";
     resultsBody.innerHTML = `<tr><td colspan="9">No results available.</td></tr>`;
     updateSummary();
   }
@@ -266,7 +262,7 @@
 
     const answerItems = row._gradedDetails || getSubmittedAnswerList(row);
     const gradingWarning = row._gradingError
-      ? `<p class="detail-warning">This submission could not be graded locally: ${escapeHtml(row._gradingError)}</p>`
+      ? `<p class="detail-warning">This submission could not be scored.</p>`
       : "";
 
     detailsContent.innerHTML = `
@@ -336,7 +332,6 @@
     studentInput.value = "";
     rows = [];
     status.textContent = "Enter a class ID and load results.";
-    connectionStatus.textContent = "Brighton Database";
     resultsBody.innerHTML = `<tr><td colspan="9">No test results loaded yet.</td></tr>`;
     syncQueryParams();
     updateSummary();

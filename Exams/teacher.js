@@ -18,13 +18,11 @@
   const selectedLevelTitle = document.querySelector("#selectedExamLevelTitle");
   const catalogStatus = document.querySelector("#catalogStatus");
   const examGrid = document.querySelector("#examGrid");
-  const apiStatus = document.querySelector("#apiStatus");
   const refreshBtn = document.querySelector("#refreshBtn");
   const toast = document.querySelector("#toast");
 
   let allExams = [];
   let selectedLevel = "";
-  let usingFallback = false;
 
   levelButtons.forEach((button) => {
     button.addEventListener("click", () => selectLevel(button.dataset.level || ""));
@@ -38,10 +36,9 @@
   LOAD EXAMS
   ---------------------------------------------- */
   async function loadExams(options = {}) {
+    if (catalogStatus) catalogStatus.textContent = "Loading exams…";
     const preserveLevel = options.preserveLevel === true;
-    usingFallback = false;
 
-    if (catalogStatus) catalogStatus.textContent = "Loading exam catalog...";
     if (selectedLevel && examGrid) examGrid.innerHTML = renderLoadingCards();
 
     try {
@@ -54,24 +51,20 @@
       if (!res.ok || data.success === false) throw new Error(data.error || `HTTP ${res.status}`);
 
       allExams = Array.isArray(data.exams) ? data.exams : [];
+      if (catalogStatus) catalogStatus.textContent = "";
       updateLevelCounts();
-      if (catalogStatus) catalogStatus.textContent = `${allExams.length} exam${allExams.length === 1 ? "" : "s"} available from Brighton Database.`;
 
       if (selectedLevel && preserveLevel) renderSelectedLevel();
       else openLevelFromUrlIfPresent();
     } catch (error) {
       const fallback = Array.isArray(config.FALLBACK_EXAMS) ? config.FALLBACK_EXAMS : [];
       allExams = fallback;
-      usingFallback = true;
+      if (catalogStatus) catalogStatus.textContent = "";
       updateLevelCounts();
 
-      if (catalogStatus) {
-        catalogStatus.textContent = fallback.length
-          ? "Brighton Database is unavailable. Showing the local exam catalog."
-          : "Could not load the exam catalog.";
-      }
+      if (!fallback.length && catalogStatus) catalogStatus.textContent = "Could not load exams. Refresh to try again.";
 
-      if (selectedLevel && preserveLevel) renderSelectedLevel(error);
+      if (selectedLevel && preserveLevel) renderSelectedLevel();
       else openLevelFromUrlIfPresent();
     }
   }
@@ -140,20 +133,10 @@
   /* ----------------------------------------------
   RENDER SELECTED LEVEL
   ---------------------------------------------- */
-  function renderSelectedLevel(error) {
+  function renderSelectedLevel() {
     if (!selectedLevel) return;
 
     const exams = getExamsForLevel(selectedLevel);
-    const sourceText = usingFallback ? "Local exam catalog" : "Brighton Database";
-
-    if (apiStatus) {
-      if (error && !exams.length) {
-        apiStatus.textContent = `Could not connect to Brighton Database. No local ${selectedLevel} exams are configured.`;
-      } else {
-        apiStatus.textContent = `${sourceText} · ${exams.length} ${selectedLevel} exam${exams.length === 1 ? "" : "s"}`;
-      }
-    }
-
     renderExams(exams);
   }
 
@@ -273,7 +256,7 @@
       <article class="exam-card">
         <span class="tag">Loading</span>
         <h2>Loading exam...</h2>
-        <p class="muted">Checking Brighton Database.</p>
+        <p class="muted">Loading exams…</p>
       </article>
     `).join("");
   }
