@@ -36,7 +36,8 @@ html.brighton-exam-player {
 .brighton-exam-player .start-card { max-height: none !important; }
 .brighton-exam-player .start-logo-row { display: flex !important; justify-content: center !important; padding: 20px 24px 16px !important; }
 .brighton-exam-player .start-logo-row img { display: block !important; width: 170px !important; max-width: 100% !important; height: 42px !important; object-fit: contain !important; }
-.brighton-exam-player .brand-strip { display: flex !important; align-items: center !important; justify-content: space-around !important; height: 48px !important; background: var(--yellow) !important; color: #fff !important; font-size: 28px !important; font-weight: 800 !important; letter-spacing: 0 !important; }
+.brighton-exam-player .brand-strip { display: flex !important; align-items: center !important; justify-content: space-around !important; height: 48px !important; background: var(--yellow-soft) !important; box-shadow: inset 0 -3px var(--yellow); font-size: 28px !important; font-weight: 800 !important; letter-spacing: 0 !important; }
+.brighton-exam-player .brand-strip > span { visibility: hidden; }
 .brighton-exam-player .start-grid { display: grid !important; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) !important; align-items: center !important; padding: 44px !important; gap: 40px !important; }
 .brighton-exam-player .eyebrow { margin: 0 0 12px !important; color: var(--yellow-dark) !important; font-size: 12px !important; font-weight: 800 !important; letter-spacing: .08em !important; text-transform: uppercase !important; }
 .brighton-exam-player .start-card h1 { margin: 0 0 12px !important; font-size: clamp(32px, 4vw, 56px) !important; font-weight: 800 !important; line-height: 1.1 !important; letter-spacing: -.04em !important; overflow-wrap: break-word !important; }
@@ -78,7 +79,9 @@ html.brighton-exam-player {
 .brighton-exam-player .icon-btn:hover, .brighton-exam-player .flag-btn:hover { transform: none !important; border-color: var(--yellow) !important; background: var(--yellow-soft) !important; }
 .brighton-exam-player .flag-btn.flagged { background: var(--yellow) !important; color: var(--ink) !important; border-color: var(--yellow-dark) !important; }
 .brighton-exam-player .audio-badge { display: inline-flex !important; align-items: center !important; min-height: 30px !important; padding: 5px 10px !important; border: 1px solid var(--teal) !important; border-radius: 16px !important; color: var(--teal) !important; background: var(--teal-soft) !important; font-size: 11px !important; font-weight: 600 !important; white-space: nowrap !important; }
-.brighton-exam-player .connection-status { max-width: 230px !important; overflow: hidden !important; text-overflow: ellipsis !important; font-size: 10px !important; font-weight: 600 !important; }
+.brighton-exam-player .connection-status { padding: 4px 8px; border-radius: 8px; background: #ffe6e6; color: #872321; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.brighton-exam-player .connection-status:empty { display: none; }
+.brighton-exam-player .image-placeholder { background: var(--cream); }
 .brighton-exam-player .main-content {
   position: fixed !important; inset: calc(var(--header-h) + var(--storage-warning-h, 0px)) 0 var(--footer-h) !important; min-height: 0 !important; height: auto !important; margin: 0 !important;
   overflow: auto !important; overscroll-behavior: contain !important; -webkit-overflow-scrolling: touch !important; scroll-padding: 16px !important; scrollbar-gutter: stable both-edges; scrollbar-width: thin;
@@ -158,9 +161,6 @@ html.brighton-exam-player {
 .brighton-exam-player .end-submit-card { margin-top: 24px !important; padding: 20px !important; border: 1px solid var(--line) !important; border-radius: 20px !important; background: var(--yellow-soft) !important; }
 .brighton-exam-player .q-badge { display: inline-grid !important; place-items: center !important; flex: 0 0 32px !important; width: 32px !important; min-width: 32px !important; height: 32px !important; padding: 0 !important; border-radius: 10px !important; background: var(--yellow) !important; color: var(--ink) !important; font-size: 15px !important; line-height: 1 !important; font-weight: 700 !important; }
 .brighton-exam-player .toast { max-width: calc(100vw - 32px) !important; bottom: calc(var(--footer-h) + 12px) !important; border-radius: 12px !important; font-size: 13px !important; }
-@media (max-width: 1000px) {
-  .brighton-exam-player .connection-status { width: 18px !important; min-width: 18px !important; height: 18px !important; min-height: 18px !important; padding: 0 !important; font-size: 0 !important; overflow: hidden !important; justify-content: center !important; }
-}
 @media (max-width: 900px) {
   .brighton-exam-player .start-grid { grid-template-columns: minmax(0, 1fr) !important; padding: 28px !important; gap: 28px !important; }
   .brighton-exam-player .split-grid { display: block !important; overflow: visible !important; }
@@ -180,7 +180,6 @@ html.brighton-exam-player {
   .brighton-exam-player .exam-header-brand img { width: 108px !important; max-width: 108px !important; height: 44px !important; max-height: 44px !important; }
   .brighton-exam-player .student-chip { position: absolute !important; left: 12px !important; bottom: 7px !important; width: calc(100% - 156px) !important; max-width: none !important; padding: 0 !important; border: 0 !important; }
   .brighton-exam-player .audio-badge { position: absolute !important; right: 12px !important; bottom: 10px !important; max-width: 136px !important; min-height: 24px !important; padding: 3px 8px !important; font-size: 10px !important; overflow: hidden !important; text-overflow: ellipsis !important; }
-  .brighton-exam-player .connection-status { align-self: center !important; }
   .brighton-exam-player .main-content { padding: 16px 12px 24px !important; }
   .brighton-exam-player .main-content { scrollbar-gutter: auto; }
   .brighton-exam-player .part-title-row { display: flex !important; flex-wrap: wrap !important; align-items: flex-start !important; gap: 10px !important; }

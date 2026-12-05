@@ -799,7 +799,7 @@
     if (!App.renderEndSubmitCard) return "";
     return App.renderEndSubmitCard({
       label: "Submit writing",
-      body: "You can submit from here at any time. Check all four answers first, then send your writing to Brighton Database.",
+      body: "You can submit from here at any time. Check all four answers first, then submit your exam.",
       buttonText: "Submit writing",
       dataAttr: "data-submit-writing"
     });
@@ -856,8 +856,8 @@
         <div class="finish-card">
           <p class="eyebrow">Exam finished</p>
           <h2>Submitting your writing</h2>
-          <p id="submitStatusText" class="start-copy" style="margin-left:auto;margin-right:auto;">Please wait while the platform records your writing in Brighton Database.</p>
-          <div class="submission-status-line"><strong id="submitStatusBadge">Saving</strong><span>Brighton Database</span></div>
+          <p id="submitStatusText" class="start-copy" style="margin-left:auto;margin-right:auto;">Keep this page open while your answers are sent.</p>
+          <div class="submission-status-line"><strong id="submitStatusBadge">Saving</strong></div>
           <div id="submissionResult" class="submission-result"></div>
         </div>
       </section>
@@ -1026,9 +1026,9 @@
     const apiBase = (config.API_BASE_URL || "").replace(/\/$/, "");
 
     if (!apiBase || apiBase.includes("YOUR-WIX")) {
-      statusBadge.textContent = "Local";
-      statusText.textContent = "The exam is complete. Configure API_BASE_URL in config.js to save directly to Brighton Database.";
-      resultBox.innerHTML = `<p class="muted-text">No Brighton Database endpoint is configured yet. Tell your teacher before closing this page.</p>`;
+      statusBadge.textContent = "Not submitted";
+      statusText.textContent = "Your exam could not be submitted.";
+      resultBox.innerHTML = `<p class="muted-text">Tell your teacher before closing this page.</p>`;
       return;
     }
 
@@ -1054,9 +1054,8 @@
     } catch (error) {
       console.error("Submission failed", error);
       statusBadge.textContent = "Not saved";
-      statusText.textContent = "The exam is complete, but it could not be saved to Brighton Database. Tell your teacher before closing this page.";
+      statusText.textContent = "Try submitting again. If it still fails, tell your teacher before closing this page.";
       resultBox.innerHTML = `
-        <p class="submit-error">Save error: ${escapeHtml(error.message || String(error))}</p>
         <button class="primary-btn" type="button" data-retry-submission style="margin-top:16px;">Retry submission</button>
       `;
       const retryButton = resultBox.querySelector("[data-retry-submission]");

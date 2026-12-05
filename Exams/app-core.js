@@ -164,7 +164,7 @@
   function renderEndSubmitCard(options = {}) {
     const label = options.label || "Submit exam";
     const title = options.title || "Ready to submit?";
-    const body = options.body || "You can submit from here at any time. Review your answers first, then send your exam to Brighton Database.";
+    const body = options.body || "You can submit from here at any time. Review your answers first, then submit your exam.";
     const buttonText = options.buttonText || label;
     const dataAttr = options.dataAttr || "data-submit-exam";
     return `

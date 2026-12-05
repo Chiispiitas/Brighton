@@ -512,7 +512,7 @@
     const heading = options.retry ? "Retrying submission" : (timedOut ? "Time is up" : "Test finished");
     const statusCopy = timedOut
       ? `The ${TEST_TIME_LIMIT_MINUTES}-minute limit was reached. Your answers are being submitted automatically.`
-      : "Please wait while Brighton records your answers.";
+      : "Keep this page open while your answers are sent.";
 
     dom.mainContent.innerHTML = `
       <section class="finish-screen">
@@ -520,7 +520,7 @@
           <p class="eyebrow">${escapeHtml(data.level)} · Units ${escapeHtml(displayUnits(data.unitRange))}</p>
           <h2>${heading}</h2>
           <p id="submitStatusText" class="start-copy">${statusCopy}</p>
-          <div class="submission-status-line"><strong id="submitStatusBadge">Saving</strong><span>Wix CMS</span></div>
+          <div class="submission-status-line"><strong id="submitStatusBadge">Saving</strong></div>
           <div id="submissionResult"></div>
         </div>
       </section>
@@ -574,10 +574,10 @@
     const apiBase = String(config.API_BASE_URL || "").replace(/\/$/, "");
 
     if (!apiBase || apiBase.includes("YOUR-WIX")) {
-      statusBadge.textContent = "Local";
-      statusText.textContent = "The test is complete, but the Wix endpoint is not configured.";
+      statusBadge.textContent = "Not submitted";
+      statusText.textContent = "Your test could not be submitted.";
       resultBox.innerHTML = `<p class="submit-error">Tell your teacher before closing this page.</p>`;
-      await renderStudentResults(payload, { saved: false, saveMessage: "This result was not saved to Wix." });
+      await renderStudentResults(payload, { saved: false, saveMessage: "Your test could not be submitted. Tell your teacher before closing this page." });
       return;
     }
 
@@ -591,7 +591,7 @@
       if (!response.ok || result.success === false) throw new Error(result.error || `HTTP ${response.status}`);
 
       statusBadge.textContent = "Saved";
-      statusText.textContent = "Your answers have been recorded successfully.";
+      statusText.textContent = "Your test has been submitted.";
       resultBox.innerHTML = `<p>Submission ID: <strong>${escapeHtml(result.submissionId || payload.clientSubmissionId)}</strong></p>`;
       localStorage.removeItem(STORAGE_KEY);
       await renderStudentResults(payload, {
@@ -601,15 +601,14 @@
     } catch (error) {
       console.error("Test submission failed", error);
       statusBadge.textContent = "Not saved";
-      statusText.textContent = "Your test is complete, but it could not be saved to Wix. Your submission is still saved on this device.";
+      statusText.textContent = "Try submitting again. If it still fails, tell your teacher before closing this page.";
       resultBox.innerHTML = `
-        <p class="submit-error">Save error: ${escapeHtml(error.message || String(error))}</p>
-        <div class="finish-actions"><button id="retrySubmissionBtn" class="primary-btn" type="button">Retry saving</button></div>
+        <div class="finish-actions"><button id="retrySubmissionBtn" class="primary-btn" type="button">Retry submission</button></div>
       `;
       $("#retrySubmissionBtn")?.addEventListener("click", () => submitPayload(payload));
       await renderStudentResults(payload, {
         saved: false,
-        saveMessage: "Your score is shown below, but the submission has not been saved to Wix yet.",
+        saveMessage: "Your test could not be submitted. Select Retry submission to send it again.",
         keepRetry: true
       });
     }
@@ -626,14 +625,14 @@
       dom.headerProgress?.classList.add("hidden");
 
       const saveNotice = options.saved
-        ? `<span class="result-save-status saved">✓ Saved to Wix</span>`
-        : `<span class="result-save-status warning">⚠ ${escapeHtml(options.saveMessage || "Not saved to Wix")}</span>`;
+        ? `<span class="result-save-status saved">Submitted</span>`
+        : `<span class="result-save-status warning">${escapeHtml(options.saveMessage || "Not submitted")}</span>`;
 
       const retryHtml = options.keepRetry
-        ? `<button id="retryResultSubmissionBtn" class="primary-btn" type="button">Retry saving</button>`
+        ? `<button id="retryResultSubmissionBtn" class="primary-btn" type="button">Retry submission</button>`
         : "";
 
-      const timeUpNote = payload.timedOut
+      const timeUpNote = payload.timedOut && options.saved
         ? `<p class="time-up-note">Submitted automatically when the ${TEST_TIME_LIMIT_MINUTES}-minute limit ended.</p>`
         : "";
 
@@ -646,7 +645,7 @@
               <p class="results-student-name">${escapeHtml(state.student.name || payload.studentName || "Student")}</p>
               ${timeUpNote}
             </div>
-            ${saveNotice}
+            ${retryHtml ? `<div class="result-retry">${saveNotice}${retryHtml}</div>` : saveNotice}
           </header>
 
           <div class="score-summary">
@@ -675,7 +674,6 @@
           </div>
 
           <div class="results-actions">
-            ${retryHtml}
             <a class="primary-btn" href="../../tests.html">Back to Tests</a>
             <a class="secondary-btn" href="../../index.html">Assessment Home</a>
           </div>
@@ -689,7 +687,7 @@
       const resultBox = $("#submissionResult");
       if (resultBox) {
         resultBox.insertAdjacentHTML("beforeend", `
-          <p class="submit-error">Your submission was completed, but the score review could not be loaded.</p>
+          <p class="submit-error">The score review is unavailable.</p>
           <div class="finish-actions">
             <a class="primary-btn" href="../../tests.html">Back to Tests</a>
             <a class="secondary-btn" href="../../index.html">Assessment Home</a>
