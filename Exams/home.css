@@ -1,25 +1,6 @@
 .assessment-home-body {
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 14% 18%, rgba(248, 168, 50, .16), transparent 28%),
-    radial-gradient(circle at 84% 78%, rgba(0, 169, 165, .12), transparent 26%),
-    linear-gradient(180deg, #fffdf8 0%, #ffffff 52%, #f8fbfb 100%);
-}
-
-.assessment-home-body::before {
-  content: "☆";
-  top: 7vh;
-  left: 8vw;
-  font-size: clamp(42px, 6vw, 82px);
-  color: rgba(248, 168, 50, .16);
-}
-
-.assessment-home-body::after {
-  content: "✦";
-  right: 7vw;
-  bottom: 8vh;
-  font-size: clamp(54px, 7vw, 92px);
-  color: rgba(0, 169, 165, .12);
+  background: #fffdf8;
 }
 
 .assessment-home {
@@ -84,37 +65,17 @@
   transition: transform .2s ease, box-shadow .2s ease;
 }
 
-.assessment-choice-card::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  width: 190px;
-  height: 190px;
-  border-radius: 50%;
-  right: -54px;
-  bottom: -74px;
-  opacity: .34;
-}
-
 .assessment-choice-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 18px 46px rgba(32, 38, 49, .10);
+  box-shadow: 0 10px 24px rgba(32, 38, 49, .10);
 }
 
 .assessment-choice-exams {
   background: var(--yellow-soft);
 }
 
-.assessment-choice-exams::after {
-  background: var(--yellow);
-}
-
 .assessment-choice-tests {
   background: var(--teal-soft);
-}
-
-.assessment-choice-tests::after {
-  background: var(--teal);
 }
 
 .assessment-choice-topline {
@@ -231,7 +192,7 @@
   isolation: isolate;
   color: var(--ink);
   background: var(--white);
-  box-shadow: 0 12px 28px rgba(32, 38, 49, .08);
+  box-shadow: 0 6px 16px rgba(32, 38, 49, .08);
   transition: transform .18s ease, box-shadow .18s ease;
 }
 
@@ -244,17 +205,6 @@
   background: var(--level-bg, var(--yellow-soft));
 }
 
-.test-level-button::after {
-  content: "";
-  position: absolute;
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  top: 17%;
-  right: 17%;
-  background: rgba(255,255,255,.68);
-}
-
 .test-level-button span {
   font-size: clamp(25px, 3vw, 38px);
   font-weight: 900;
@@ -264,7 +214,7 @@
 .test-level-button:hover,
 .test-level-button:focus-visible {
   transform: translateY(-7px) scale(1.035);
-  box-shadow: 0 20px 40px rgba(32, 38, 49, .13);
+  box-shadow: 0 10px 22px rgba(32, 38, 49, .12);
   outline: none;
 }
 
@@ -285,7 +235,7 @@
   padding: clamp(22px, 4vw, 34px);
   border-radius: 32px;
   background: rgba(255, 255, 255, .88);
-  box-shadow: 0 18px 46px rgba(32, 38, 49, .08);
+  box-shadow: 0 8px 22px rgba(32, 38, 49, .08);
 }
 
 .unit-submenu[hidden] {
@@ -433,11 +383,6 @@
 }
 
 @media (max-width: 560px) {
-  .assessment-home-body::before,
-  .assessment-home-body::after {
-    display: block;
-  }
-
   .assessment-home {
     width: min(100% - 24px, 1080px);
   }
